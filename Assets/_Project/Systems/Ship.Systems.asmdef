@@ -1,0 +1,7 @@
+{
+  "name": "Ship.Systems",
+  "rootNamespace": "Ship.Systems",
+  "references": [],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}
