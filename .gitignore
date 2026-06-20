@@ -72,3 +72,7 @@ crashlytics-build.properties
 # IDE / editor folders
 .vscode/
 .idea/
+
+# Local debug screenshots / captures
+/[Aa]ssets/[Ss]creenshots/
+/[Aa]ssets/[Ss]creenshots.meta
