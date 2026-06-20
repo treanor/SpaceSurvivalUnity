@@ -22,6 +22,9 @@ namespace Ship.Systems
         public void Decay(float dt) => Condition = Clamp01(Condition - Config.DecayPerSecond * dt);
         public void Repair(float dt) => Condition = Clamp01(Condition + Config.RepairPerSecond * dt);
 
+        /// Absolute condition loss (e.g. a fault gnawing at the system this tick).
+        public void ApplyDamage(float amount) => Condition = Clamp01(Condition - amount);
+
         static float Clamp01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
     }
 }

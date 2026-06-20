@@ -1,7 +1,8 @@
 namespace Ship.Systems
 {
-    /// A bank of sleepers. Souls are lost only after oxygen stays below the
-    /// threshold long enough to exhaust the tolerance window.
+    /// A bank of sleepers. Souls are lost when oxygen stays below threshold past
+    /// the tolerance window, OR (slice 2) when a fault occupies the cryo room,
+    /// which kills at a direct rate regardless of oxygen.
     public sealed class CryoBay
     {
         public int SoulsTotal { get; }
@@ -11,32 +12,45 @@ namespace Ship.Systems
 
         readonly float _oxygenThreshold;
         readonly float _secondsPerSoulLost;
+        readonly float _zoneHazardSecondsPerSoul;
         float _starveTimer;
+        float _hazardTimer;
 
-        public CryoBay(int soulsTotal, float oxygenThreshold, float secondsPerSoulLost)
+        public CryoBay(int soulsTotal, float oxygenThreshold, float secondsPerSoulLost,
+            float zoneHazardSecondsPerSoul = 1f)
         {
             SoulsTotal = soulsTotal;
             _oxygenThreshold = oxygenThreshold;
             _secondsPerSoulLost = secondsPerSoulLost;
+            _zoneHazardSecondsPerSoul = zoneHazardSecondsPerSoul;
         }
 
-        public void Tick(float oxygen, float dt)
+        public void Tick(float oxygen, float dt, bool zoneHazard = false)
         {
-            if (oxygen >= _oxygenThreshold)
+            if (oxygen >= _oxygenThreshold) _starveTimer = 0f;
+            else
             {
-                AtRisk = false;
-                _starveTimer = 0f;
-                return;
+                _starveTimer += dt;
+                while (_starveTimer >= _secondsPerSoulLost && SoulsLost < SoulsTotal)
+                {
+                    SoulsLost++;
+                    _starveTimer -= _secondsPerSoulLost;
+                }
             }
 
-            AtRisk = true;
-            _starveTimer += dt;
-            while (_starveTimer >= _secondsPerSoulLost && SoulsLost < SoulsTotal)
+            if (zoneHazard)
             {
-                SoulsLost++;
-                _starveTimer -= _secondsPerSoulLost;
+                _hazardTimer += dt;
+                while (_hazardTimer >= _zoneHazardSecondsPerSoul && SoulsLost < SoulsTotal)
+                {
+                    SoulsLost++;
+                    _hazardTimer -= _zoneHazardSecondsPerSoul;
+                }
             }
-            if (SoulsLost >= SoulsTotal) _starveTimer = 0f;
+            else _hazardTimer = 0f;
+
+            if (SoulsLost >= SoulsTotal) { _starveTimer = 0f; _hazardTimer = 0f; }
+            AtRisk = (oxygen < _oxygenThreshold) || zoneHazard;
         }
     }
 }
