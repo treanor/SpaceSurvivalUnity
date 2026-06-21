@@ -1,0 +1,10 @@
+{
+  "name": "Ship.AI.Tests",
+  "rootNamespace": "Ship.AI.Tests",
+  "references": ["Ship.AI", "Ship.Systems", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
