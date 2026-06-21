@@ -356,6 +356,8 @@ MonoBehaviour:
   externalSeed: 0
   scriptedFaultTarget: 1
   scriptedFaultTime: 20
+  enableReactorModel: 1
+  reactorDef: {fileID: 11400000, guid: f9328c429fed40c4e8ac4a8487cd9db0, type: 2}
   spreadingFault: {fileID: 0}
   exposureDef: {fileID: 0}
   power: {fileID: 0}
