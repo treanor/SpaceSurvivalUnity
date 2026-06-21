@@ -26,7 +26,7 @@ namespace Ship.Systems.Tests
         {
             var a = Make();
             a.SetMaintained(ZoneId.Corridor, false);
-            for (int i = 0; i < 100; i++) a.Tick(100f, 0.1f); // plenty of output, but corridor excluded
+            for (int i = 0; i < 120; i++) a.Tick(100f, 0.1f); // unmaintained: O2 -> 0.4, CO2 -> 0.6, clearly unbreathable
             Assert.Less(a.O2(ZoneId.Corridor), 1f);   // no gen, only consumption
             Assert.Greater(a.CO2(ZoneId.Corridor), 0f); // no scrub, only production
             Assert.IsFalse(a.Breathable(ZoneId.Corridor));

@@ -47,8 +47,8 @@ namespace Ship.Systems
 
         public float O2(ZoneId z) => (float)(_o2.TryGetValue(z, out var v) ? v : 0.0);
         public float CO2(ZoneId z) => (float)(_co2.TryGetValue(z, out var v) ? v : 1.0);
-        // Strictly above O2 floor AND strictly below CO2 ceiling: at the limit is not breathable.
-        public bool Breathable(ZoneId z) => O2(z) > _o2Threshold && CO2(z) < _co2ToxicThreshold;
+        // A zone is breathable when O2 >= threshold AND CO2 <= threshold (boundary belongs to "safe").
+        public bool Breathable(ZoneId z) => O2(z) >= _o2Threshold && CO2(z) <= _co2ToxicThreshold;
         public bool IsMaintained(ZoneId z) => _maintain.TryGetValue(z, out var v) && v;
         public void SetMaintained(ZoneId z, bool on) { if (_maintain.ContainsKey(z)) _maintain[z] = on; }
 
