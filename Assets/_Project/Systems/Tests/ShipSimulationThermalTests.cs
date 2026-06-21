@@ -34,7 +34,7 @@ namespace Ship.Systems.Tests
                 cooling: Cooling(0f), thermal: Thermal());
             for (int i = 0; i < 200; i++) sim.Tick(0.1f); // reactor runs hot with no cooling
             Assert.Greater(sim.ReactorTemp, 0.7f);
-            Assert.Less(sim.Power, 100f, "throttle should reduce power below full reactor output");
+            Assert.Less(sim.Power, 80f, "throttle should cut power below the reactor's full 80W output");
         }
 
         [Test]
