@@ -34,9 +34,8 @@ namespace Ship
                 GUILayout.Label($"EXPOSURE  {host.ExposureValue:P0}  {(host.IsOverwhelmed ? "OVERWHELMED — fall back!" : "")}");
             }
 
-            if (interactor && interactor.Purging) GUILayout.Label("[hold] PURGING zone...");
-            else if (interactor && interactor.Current != null)
-                GUILayout.Label($"[hold] repairing {interactor.Current.System}: {interactor.Current.Condition:P0}");
+                        if (interactor && interactor.Purging) GUILayout.Label("[hold] PURGING zone...");
+            else if (interactor && interactor.Current != null) GUILayout.Label("[look] " + interactor.Current.Prompt);
             if (outcome) GUILayout.Label($"STATUS    {outcome.Current}");
             GUILayout.EndArea();
         }
