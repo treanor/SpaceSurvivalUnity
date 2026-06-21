@@ -18,6 +18,11 @@ namespace Ship
         [Header("Tuning")]
         [SerializeField, Min(0f)] float oxygenConsumptionPerSecond = 0.1f;
 
+        [Header("Slice 3 director hooks (defaults preserve slice 1/2 behaviour)")]
+        [SerializeField, Range(0f, 1f)] float reactorStartCondition = 1f;
+        [SerializeField, Range(0f, 1f)] float lifeSupportStartCondition = 1f;
+        [SerializeField] bool externalSeed; // when true, the director seeds the fault, not the timer
+
         [Header("Slice 1 scripted fault (used only if no spreading fault)")]
         [SerializeField] ShipSystemId scriptedFaultTarget = ShipSystemId.LifeSupport;
         [SerializeField, Min(0f)] float scriptedFaultTime = 20f;
@@ -42,8 +47,8 @@ namespace Ship
 
         void Awake()
         {
-            var reactorSystem = new ShipSystem(ShipSystemId.Reactor, reactor.ToConfig());
-            var lifeSupportSystem = new ShipSystem(ShipSystemId.LifeSupport, lifeSupport.ToConfig());
+            var reactorSystem = new ShipSystem(ShipSystemId.Reactor, reactor.ToConfig(), reactorStartCondition);
+            var lifeSupportSystem = new ShipSystem(ShipSystemId.LifeSupport, lifeSupport.ToConfig(), lifeSupportStartCondition);
 
             if (spreadingFault != null)
             {
@@ -70,7 +75,7 @@ namespace Ship
         {
             float dt = Time.deltaTime;
 
-            if (spreadingFault != null && !_seeded && Time.timeSinceLevelLoad >= spreadingFault.seedDelay)
+            if (spreadingFault != null && !externalSeed && !_seeded && Time.timeSinceLevelLoad >= spreadingFault.seedDelay)
             {
                 Simulation.SeedFault(spreadingFault.seedZone);
                 _seeded = true;
