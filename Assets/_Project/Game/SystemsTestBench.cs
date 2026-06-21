@@ -43,7 +43,7 @@ namespace Ship
             {
                 SystemRow("Cooling", sim.SystemFor(ShipSystemId.Cooling));
                 GUILayout.Label($"Cooling capacity : {host.CoolingCapacity:0}");
-                GUILayout.Label($"Reactor temp : {host.ReactorTemp:P0}   throttle {(host.ReactorTemp > 0f ? "" : "")}");
+                GUILayout.Label($"Reactor temp : {host.ReactorTemp:P0}   throttle {host.ReactorThrottle:P0}");
                 GUILayout.Label($"Cryo temp    : {host.CryoTemp:P0}   {(host.CryoOverheating ? "OVERHEATING" : "")}");
                 GUILayout.BeginHorizontal();
                 GUILayout.Label($"Cooling to: reactor {host.ReactorShare:P0} / cryo {(1f - host.ReactorShare):P0}", GUILayout.Width(280));
@@ -82,6 +82,7 @@ namespace Ship
 
         void SystemRow(string label, ShipSystem s)
         {
+            if (s == null) return;
             GUILayout.BeginHorizontal();
             GUILayout.Label($"{label}: {s.Condition:P0}  {(s.IsOnline ? "ONLINE" : "OFFLINE")}", GUILayout.Width(230));
             if (GUILayout.Button("Fail", GUILayout.Width(70))) s.Trip();

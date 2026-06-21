@@ -19,6 +19,7 @@ namespace Ship.Systems
         public float ReactorTemp => _thermal != null ? _thermal.ReactorTemp : 0f;
         public float CryoTemp => _thermal != null ? _thermal.CryoTemp : 0f;
         public bool CryoOverheating => _thermal != null && _thermal.CryoOverheating;
+        public float ReactorThrottle => _thermal != null ? _thermal.ReactorThrottle : 1f;
         public float ReactorShare
         {
             get => _thermal != null ? _thermal.ReactorShare : 0.5f;

@@ -56,6 +56,7 @@ namespace Ship
         public float CryoTemp => Simulation != null ? Simulation.CryoTemp : 0f;
         public bool CryoOverheating => Simulation != null && Simulation.CryoOverheating;
         public float CoolingCapacity => Simulation != null ? Simulation.CoolingCapacity : 0f;
+        public float ReactorThrottle => Simulation != null ? Simulation.ReactorThrottle : 1f;
         public bool HasThermal => Simulation != null && Simulation.HasThermal;
         public float ReactorShare
         {
