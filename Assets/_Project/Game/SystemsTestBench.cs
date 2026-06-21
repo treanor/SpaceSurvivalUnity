@@ -47,6 +47,23 @@ namespace Ship
             GUILayout.Label($"Souls {sim.CryoBay.SoulsRemaining}/{sim.CryoBay.SoulsTotal}   {(sim.CryoBay.AtRisk ? "AT RISK" : "stable")}");
             GUILayout.Space(8);
 
+            GUILayout.Label("— LIFE SUPPORT / ATMOSPHERE —");
+            if (host.HasAtmosphere)
+            {
+                GUILayout.Label($"O2 reserve: {host.O2Reserve:P0}");
+                foreach (var z in Zones)
+                {
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label($"{z}: O2 {host.ZoneO2(z):P0}  CO2 {host.ZoneCO2(z):P0}  {(host.ZoneBreathable(z) ? "OK" : "FOUL")}", GUILayout.Width(280));
+                    bool m = host.ZoneMaintained(z);
+                    if (GUILayout.Button(m ? "maintained" : "OFF", GUILayout.Width(90))) host.SetZoneMaintained(z, !m);
+                    if (GUILayout.Button("flood", GUILayout.Width(60))) host.FloodZone(z);
+                    GUILayout.EndHorizontal();
+                }
+            }
+            else GUILayout.Label("(atmosphere not enabled on host)");
+            GUILayout.Space(8);
+
             GUILayout.Label("— THERMAL / COOLING —");
             if (host.HasThermal)
             {

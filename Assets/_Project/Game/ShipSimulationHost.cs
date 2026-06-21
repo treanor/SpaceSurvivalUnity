@@ -37,6 +37,10 @@ namespace Ship
         [SerializeField] ShipSystemId scriptedFaultTarget = ShipSystemId.LifeSupport;
         [SerializeField, Min(0f)] float scriptedFaultTime = 20f;
 
+        [Header("Atmosphere / Life Support (optional)")]
+        [SerializeField] bool enableAtmosphere;
+        [SerializeField] AtmosphereDefinition atmosphereDef;
+
         [Header("Reactor model (optional)")]
         [SerializeField] bool enableReactorModel;
         [SerializeField] ReactorDefinition reactorDef;
@@ -67,6 +71,15 @@ namespace Ship
             get => Simulation != null ? Simulation.ReactorShare : 0.5f;
             set { if (Simulation != null) Simulation.ReactorShare = value; }
         }
+
+        public bool HasAtmosphere => Simulation != null && Simulation.HasAtmosphere;
+        public float ZoneO2(ZoneId z) => Simulation != null ? Simulation.ZoneO2(z) : 0f;
+        public float ZoneCO2(ZoneId z) => Simulation != null ? Simulation.ZoneCO2(z) : 0f;
+        public bool ZoneBreathable(ZoneId z) => Simulation == null || Simulation.ZoneBreathable(z);
+        public bool ZoneMaintained(ZoneId z) => Simulation != null && Simulation.ZoneMaintained(z);
+        public void SetZoneMaintained(ZoneId z, bool on) { if (Simulation != null) Simulation.SetZoneMaintained(z, on); }
+        public float O2Reserve => Simulation != null ? Simulation.O2Reserve : 0f;
+        public void FloodZone(ZoneId z) { if (Simulation != null) Simulation.FloodZone(z); }
 
         public bool HasReactorModel => Simulation != null && Simulation.HasReactorModel;
         public float MeltdownProgress => Simulation != null ? Simulation.MeltdownProgress : 0f;
@@ -109,6 +122,15 @@ namespace Ship
             if (enableReactorModel && reactorDef != null)
                 reactorModel = new ReactorModel(reactorDef.idleFloor, reactorDef.meltdownTemp, reactorDef.meltdownSeconds);
 
+            AtmosphereModel atmosphere = null;
+            if (enableAtmosphere && atmosphereDef != null)
+                atmosphere = new AtmosphereModel(atmosphereDef.managedZones,
+                    atmosphereDef.o2GenPerOutput, atmosphereDef.scrubPerOutput,
+                    atmosphereDef.o2ConsumptionPerZone, atmosphereDef.co2ProductionPerZone,
+                    atmosphereDef.o2Threshold, atmosphereDef.co2ToxicThreshold,
+                    atmosphereDef.reserveRefillRate, atmosphereDef.reserveFloodAmount,
+                    atmosphereDef.startingReserve);
+
             IFaultDriver faultDriver = null;
             ShipMap map = null;
             SpreadingFault fault = null;
@@ -134,7 +156,7 @@ namespace Ship
             Simulation = new ShipSimulation(reactorSystem, lifeSupportSystem, bay,
                 faultDriver: faultDriver, oxygenConsumptionPerSecond: oxygenConsumptionPerSecond,
                 startingOxygen: 1f, map: map, fault: fault, systemFaultDecayPerSecond: systemFaultDecay,
-                cooling: coolingSystem, thermal: thermal, reactorModel: reactorModel);
+                cooling: coolingSystem, thermal: thermal, reactorModel: reactorModel, atmosphere: atmosphere);
         }
 
         static ShipSystemConfig WithoutDecay(ShipSystemConfig c) =>
