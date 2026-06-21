@@ -24,6 +24,8 @@ namespace Ship.AI
         readonly Beat[] _beats;
         int _index;
         bool _started;
+        // True once a fault has appeared since entering the current RequiresFaultCleared beat.
+        // Reset on entry to each such beat (see Tick), so its meaning is per-beat, not global.
         bool _faultEverSeen;
 
         public MissionDirector(ZoneId faultSeedZone)
@@ -101,7 +103,7 @@ namespace Ship.AI
                 _started = true;
                 lines = _beats[0].OnEnterLines;
                 command = _beats[0].OnEnter;
-                if (_beats[0].RequiresFaultCleared && snapshot.FaultedZoneCount > 0) _faultEverSeen = true;
+                // Beat 0 never requires a fault-clear, so _faultEverSeen correctly stays false here.
             }
             else
             {
