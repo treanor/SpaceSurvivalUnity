@@ -9,6 +9,7 @@ namespace Ship
         public enum State { Running, Failed, Held }
 
         [SerializeField] ShipSimulationHost host;
+        [SerializeField] MissionDirectorHost director;
         [SerializeField, Min(1f)] float holdSeconds = 300f;
         [SerializeField, Min(0f)] float faultClearGraceSeconds = 5f;
 
@@ -25,6 +26,10 @@ namespace Ship
             if (host.Simulation.CryoBay.SoulsRemaining <= 0)
             {
                 Current = State.Failed;
+            }
+            else if (director != null)
+            {
+                if (director.IsComplete) Current = State.Held;
             }
             else if (host.SpreadingMode)
             {
