@@ -28,6 +28,15 @@ namespace Ship
 
             GUILayout.Label("— SYSTEMS —");
             SystemRow("Reactor", sim.Reactor);
+            if (host.HasReactorModel)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label($"Reactor setpoint: {host.OutputSetpoint:P0}", GUILayout.Width(220));
+                if (GUILayout.Button("- ", GUILayout.Width(40))) host.OutputSetpoint = Mathf.Clamp01(host.OutputSetpoint - 0.1f);
+                if (GUILayout.Button(" +", GUILayout.Width(40))) host.OutputSetpoint = Mathf.Clamp01(host.OutputSetpoint + 0.1f);
+                GUILayout.EndHorizontal();
+                GUILayout.Label($"Meltdown: {host.MeltdownProgress:P0}   {(host.HasReactorMeltedDown ? "*** MELTED DOWN ***" : "")}");
+            }
             SystemRow("Life Support", sim.LifeSupport);
             GUILayout.Space(4);
             GUILayout.Label($"Power output : {sim.Power:0}");

@@ -37,6 +37,10 @@ namespace Ship
         [SerializeField] ShipSystemId scriptedFaultTarget = ShipSystemId.LifeSupport;
         [SerializeField, Min(0f)] float scriptedFaultTime = 20f;
 
+        [Header("Reactor model (optional)")]
+        [SerializeField] bool enableReactorModel;
+        [SerializeField] ReactorDefinition reactorDef;
+
         [Header("Slice 2 spreading fault (optional)")]
         [SerializeField] SpreadingFaultDefinition spreadingFault;
         [SerializeField] PlayerExposureDefinition exposureDef;
@@ -62,6 +66,15 @@ namespace Ship
         {
             get => Simulation != null ? Simulation.ReactorShare : 0.5f;
             set { if (Simulation != null) Simulation.ReactorShare = value; }
+        }
+
+        public bool HasReactorModel => Simulation != null && Simulation.HasReactorModel;
+        public float MeltdownProgress => Simulation != null ? Simulation.MeltdownProgress : 0f;
+        public bool HasReactorMeltedDown => Simulation != null && Simulation.HasReactorMeltedDown;
+        public float OutputSetpoint
+        {
+            get => Simulation != null ? Simulation.OutputSetpoint : 1f;
+            set { if (Simulation != null) Simulation.OutputSetpoint = value; }
         }
 
         bool _seeded;
@@ -92,6 +105,10 @@ namespace Ship
                 overheatSecondsPerSoul = thermalDef.cryoOverheatSecondsPerSoul;
             }
 
+            ReactorModel reactorModel = null;
+            if (enableReactorModel && reactorDef != null)
+                reactorModel = new ReactorModel(reactorDef.idleFloor, reactorDef.meltdownTemp, reactorDef.meltdownSeconds);
+
             IFaultDriver faultDriver = null;
             ShipMap map = null;
             SpreadingFault fault = null;
@@ -117,7 +134,7 @@ namespace Ship
             Simulation = new ShipSimulation(reactorSystem, lifeSupportSystem, bay,
                 faultDriver: faultDriver, oxygenConsumptionPerSecond: oxygenConsumptionPerSecond,
                 startingOxygen: 1f, map: map, fault: fault, systemFaultDecayPerSecond: systemFaultDecay,
-                cooling: coolingSystem, thermal: thermal);
+                cooling: coolingSystem, thermal: thermal, reactorModel: reactorModel);
         }
 
         static ShipSystemConfig WithoutDecay(ShipSystemConfig c) =>
