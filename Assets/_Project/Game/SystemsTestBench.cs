@@ -38,6 +38,22 @@ namespace Ship
             GUILayout.Label($"Souls {sim.CryoBay.SoulsRemaining}/{sim.CryoBay.SoulsTotal}   {(sim.CryoBay.AtRisk ? "AT RISK" : "stable")}");
             GUILayout.Space(8);
 
+            GUILayout.Label("— THERMAL / COOLING —");
+            if (host.HasThermal)
+            {
+                SystemRow("Cooling", sim.SystemFor(ShipSystemId.Cooling));
+                GUILayout.Label($"Cooling capacity : {host.CoolingCapacity:0}");
+                GUILayout.Label($"Reactor temp : {host.ReactorTemp:P0}   throttle {(host.ReactorTemp > 0f ? "" : "")}");
+                GUILayout.Label($"Cryo temp    : {host.CryoTemp:P0}   {(host.CryoOverheating ? "OVERHEATING" : "")}");
+                GUILayout.BeginHorizontal();
+                GUILayout.Label($"Cooling to: reactor {host.ReactorShare:P0} / cryo {(1f - host.ReactorShare):P0}", GUILayout.Width(280));
+                if (GUILayout.Button("<< reactor", GUILayout.Width(95))) host.ReactorShare = Mathf.Clamp01(host.ReactorShare + 0.1f);
+                if (GUILayout.Button("cryo >>", GUILayout.Width(95))) host.ReactorShare = Mathf.Clamp01(host.ReactorShare - 0.1f);
+                GUILayout.EndHorizontal();
+            }
+            else GUILayout.Label("(cooling not enabled on host)");
+            GUILayout.Space(8);
+
             GUILayout.Label("— SPREADING FAULT —");
             if (host.SpreadingMode)
             {

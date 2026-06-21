@@ -22,6 +22,12 @@ namespace Ship
         [SerializeField] bool enableEntropy = true; // system decay over time
         [SerializeField] bool enableFault = true;   // the spreading/scripted fault + exposure
 
+        [Header("Thermal / Cooling (optional)")]
+        [SerializeField] bool enableCooling;
+        [SerializeField] ShipSystemDefinition coolingDef;
+        [SerializeField] ThermalDefinition thermalDef;
+        [SerializeField, Range(0f, 1f)] float coolingStartCondition = 1f;
+
         [Header("Slice 3 director hooks (defaults preserve slice 1/2 behaviour)")]
         [SerializeField, Range(0f, 1f)] float reactorStartCondition = 1f;
         [SerializeField, Range(0f, 1f)] float lifeSupportStartCondition = 1f;
@@ -46,6 +52,16 @@ namespace Ship
         public float ExposureValue => Exposure != null ? Exposure.Value : 0f;
         public bool IsOverwhelmed => Exposure != null && Exposure.IsOverwhelmed;
         public bool SpreadingMode => enableFault && spreadingFault != null;
+        public float ReactorTemp => Simulation != null ? Simulation.ReactorTemp : 0f;
+        public float CryoTemp => Simulation != null ? Simulation.CryoTemp : 0f;
+        public bool CryoOverheating => Simulation != null && Simulation.CryoOverheating;
+        public float CoolingCapacity => Simulation != null ? Simulation.CoolingCapacity : 0f;
+        public bool HasThermal => Simulation != null && Simulation.HasThermal;
+        public float ReactorShare
+        {
+            get => Simulation != null ? Simulation.ReactorShare : 0.5f;
+            set { if (Simulation != null) Simulation.ReactorShare = value; }
+        }
 
         bool _seeded;
 
@@ -61,32 +77,46 @@ namespace Ship
             var reactorSystem = new ShipSystem(ShipSystemId.Reactor, reactorConfig, reactorStartCondition);
             var lifeSupportSystem = new ShipSystem(ShipSystemId.LifeSupport, lifeSupportConfig, lifeSupportStartCondition);
 
+            ShipSystem coolingSystem = null;
+            ThermalModel thermal = null;
+            float overheatSecondsPerSoul = 1f;
+            if (enableCooling && coolingDef != null && thermalDef != null)
+            {
+                var coolingConfig = coolingDef.ToConfig();
+                if (!enableEntropy) coolingConfig = WithoutDecay(coolingConfig);
+                coolingSystem = new ShipSystem(ShipSystemId.Cooling, coolingConfig, coolingStartCondition);
+                thermal = new ThermalModel(thermalDef.reactorHeatPerOutput, thermalDef.coolingPerCapacity,
+                    thermalDef.cryoHeatLoad, thermalDef.throttleStartTemp, thermalDef.throttleFloor,
+                    thermalDef.cryoOverheatThreshold);
+                overheatSecondsPerSoul = thermalDef.cryoOverheatSecondsPerSoul;
+            }
+
+            IFaultDriver faultDriver = null;
+            ShipMap map = null;
+            SpreadingFault fault = null;
+            float systemFaultDecay = 0f;
+            float zoneHazardSecs = 1f;
             if (enableFault && spreadingFault != null)
             {
-                var bay = new CryoBay(cryoBay.soulsTotal, cryoBay.oxygenThreshold,
-                    cryoBay.secondsPerSoulLost, spreadingFault.cryoZoneSoulHazardSecondsPerSoul);
-                var fault = new SpreadingFault(spreadingFault.spreadInterval, spreadingFault.purgeDuration);
-                Simulation = new ShipSimulation(reactorSystem, lifeSupportSystem, bay,
-                    faultDriver: null, oxygenConsumptionPerSecond: oxygenConsumptionPerSecond,
-                    startingOxygen: 1f, map: ShipMap.Default(), fault: fault,
-                    systemFaultDecayPerSecond: spreadingFault.systemFaultDecayPerSecond);
+                fault = new SpreadingFault(spreadingFault.spreadInterval, spreadingFault.purgeDuration);
+                map = ShipMap.Default();
+                systemFaultDecay = spreadingFault.systemFaultDecayPerSecond;
+                zoneHazardSecs = spreadingFault.cryoZoneSoulHazardSecondsPerSoul;
                 Exposure = new PlayerExposure(
                     exposureDef ? exposureDef.riseRate : 0.4f,
                     exposureDef ? exposureDef.ventRate : 0.6f);
             }
             else if (enableFault)
             {
-                var bay = new CryoBay(cryoBay.soulsTotal, cryoBay.oxygenThreshold, cryoBay.secondsPerSoulLost);
-                var driver = new ScriptedFaultDriver(scriptedFaultTarget, scriptedFaultTime);
-                Simulation = new ShipSimulation(reactorSystem, lifeSupportSystem, bay, driver, oxygenConsumptionPerSecond);
+                faultDriver = new ScriptedFaultDriver(scriptedFaultTarget, scriptedFaultTime);
             }
-            else
-            {
-                // Fault parked: no spreading fault, no scripted driver, no exposure.
-                var bay = new CryoBay(cryoBay.soulsTotal, cryoBay.oxygenThreshold, cryoBay.secondsPerSoulLost);
-                Simulation = new ShipSimulation(reactorSystem, lifeSupportSystem, bay,
-                    faultDriver: null, oxygenConsumptionPerSecond: oxygenConsumptionPerSecond);
-            }
+
+            var bay = new CryoBay(cryoBay.soulsTotal, cryoBay.oxygenThreshold, cryoBay.secondsPerSoulLost,
+                zoneHazardSecs, overheatSecondsPerSoul);
+            Simulation = new ShipSimulation(reactorSystem, lifeSupportSystem, bay,
+                faultDriver: faultDriver, oxygenConsumptionPerSecond: oxygenConsumptionPerSecond,
+                startingOxygen: 1f, map: map, fault: fault, systemFaultDecayPerSecond: systemFaultDecay,
+                cooling: coolingSystem, thermal: thermal);
         }
 
         static ShipSystemConfig WithoutDecay(ShipSystemConfig c) =>
