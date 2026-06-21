@@ -12,6 +12,10 @@ namespace Ship.Systems
         public CryoBay CryoBay { get; }
 
         public float Power { get; private set; }
+        /// Legacy single-oxygen readout. With NO atmosphere it is the integrated ship O2.
+        /// With an AtmosphereModel it MIRRORS the cryo zone's O2 — an equilibrium value, NOT a
+        /// "fully restored" signal. Do not gate progression on `Oxygen >= X` under atmosphere;
+        /// use ZoneBreathable(ZoneId.CryoBay) instead. (See MissionDirector beat-1 caveat.)
         public float Oxygen { get; private set; }
 
         public float CoolingCapacity { get; private set; }

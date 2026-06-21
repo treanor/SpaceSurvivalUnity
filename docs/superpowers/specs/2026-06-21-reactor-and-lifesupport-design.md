@@ -52,13 +52,13 @@ Life Support stops being a single O₂ number and becomes a real atmosphere:
 - **Per-zone air (reuses the existing zone graph):** each managed zone tracks **O₂** and **CO₂** levels (`[0..1]`), each buffered by the zone's air volume so they move **gradually** (a slow clock, not an instant cliff).
 - **Two jobs:** Life Support (the powered `ShipSystem`, on the shared grid) both **generates O₂** and **scrubs CO₂**. A zone is **breathable** ⇔ `O₂ ≥ o2Threshold` **and** `CO₂ ≤ co2ToxicThreshold`. Lose Life Support → O₂ falls *and* CO₂ rises (two-sided failure).
 - **Contended distribution (the cooling-style decision):** when output can't keep every zone breathable, the player picks which zones to **maintain**; maintained zones split the output, unmaintained zones go foul. Keep cryo + your work area alive, let dead sections rot.
-- **Emergency O₂ reserve:** a tappable tank to flood one zone fast when caught short; refills slowly from surplus output.
+- **Emergency O₂ reserve:** a tappable tank to flood one zone fast when caught short; refills slowly while Life Support produces output.
 
 ### 3.2 `AtmosphereModel` (engine-free)
 - Constructed over a set of zones (from `ShipMap.AllZones` or a passed list).
 - State per zone: `float O2(zone)`, `float CO2(zone)`, `bool Maintain(zone) {get;set}` (player toggle), `bool Breathable(zone) {get}`. Plus `float O2Reserve` (`[0..1]`).
 - Ctor tuning: `o2GenPerOutput`, `scrubPerOutput`, `o2ConsumptionPerZone`, `co2ProductionPerZone`, `o2Threshold`, `co2ToxicThreshold`, `reserveRefillRate`, `reserveFloodAmount`.
-- `void Tick(float lifeSupportOutput, float dt)`: split output equally across maintained zones; per zone update `O2 += (share·o2GenPerOutput − o2ConsumptionPerZone)·dt`, `CO2 += (co2ProductionPerZone − share·scrubPerOutput)·dt`, both clamped; refill `O2Reserve` from any surplus.
+- `void Tick(float lifeSupportOutput, float dt)`: split output equally across maintained zones; per zone update `O2 += (share·o2GenPerOutput − o2ConsumptionPerZone)·dt`, `CO2 += (co2ProductionPerZone − share·scrubPerOutput)·dt`, both clamped; refill `O2Reserve` slowly while output flows.
 - `void FloodZone(ZoneId zone)`: dump `reserveFloodAmount` from `O2Reserve` into that zone's O₂.
 
 ### 3.3 Integration into `ShipSimulation` (opt-in: `atmosphere = null` → today's single-`Oxygen` path)
@@ -73,7 +73,7 @@ Life Support stops being a single O₂ number and becomes a real atmosphere:
 - Bench: per-zone **O₂ / CO₂** gauges + **breathable** flag + a **Maintain** toggle per zone, an **O₂ reserve** readout + a **Flood** button per zone.
 
 ### 3.5 Life Support tests (engine-free, priority)
-`AtmosphereModel`: O₂ rises with output and falls with consumption; CO₂ rises without scrub and falls with it; a zone is breathable only when both gates pass; unmaintained zones degrade while maintained ones hold; splitting output across N maintained zones gives each `1/N`; `FloodZone` raises a zone's O₂ and drains the reserve; reserve refills from surplus. `ShipSimulation`: cryo dies when its zone goes un-breathable via **high CO₂ at healthy O₂** (proving the new path); a no-atmosphere baseline proving the old `Oxygen` path is unchanged.
+`AtmosphereModel`: O₂ rises with output and falls with consumption; CO₂ rises without scrub and falls with it; a zone is breathable only when both gates pass; unmaintained zones degrade while maintained ones hold; splitting output across N maintained zones gives each `1/N`; `FloodZone` raises a zone's O₂ and drains the reserve; reserve refills while output flows. `ShipSimulation`: cryo dies when its zone goes un-breathable via **high CO₂ at healthy O₂** (proving the new path); a no-atmosphere baseline proving the old `Oxygen` path is unchanged.
 
 ---
 
