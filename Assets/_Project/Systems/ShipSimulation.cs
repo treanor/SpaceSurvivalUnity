@@ -3,6 +3,8 @@ namespace Ship.Systems
     /// Owns the systems and the power -> oxygen -> souls wiring. With a ShipMap +
     /// SpreadingFault (slice 2), faulted zones gnaw their housed system and a
     /// faulted cryo room jeopardizes souls directly. Tick(dt) advances one step.
+    /// Cooling and thermal are opt-in trailing params; when both are null the Tick
+    /// path is byte-for-byte equivalent to the pre-thermal behaviour.
     public sealed class ShipSimulation
     {
         public ShipSystem Reactor { get; }
@@ -12,17 +14,31 @@ namespace Ship.Systems
         public float Power { get; private set; }
         public float Oxygen { get; private set; }
 
+        public float CoolingCapacity { get; private set; }
+        public bool HasThermal => _thermal != null;
+        public float ReactorTemp => _thermal != null ? _thermal.ReactorTemp : 0f;
+        public float CryoTemp => _thermal != null ? _thermal.CryoTemp : 0f;
+        public bool CryoOverheating => _thermal != null && _thermal.CryoOverheating;
+        public float ReactorShare
+        {
+            get => _thermal != null ? _thermal.ReactorShare : 0.5f;
+            set { if (_thermal != null) _thermal.ReactorShare = value; }
+        }
+
         readonly IFaultDriver _faultDriver;
         readonly float _oxygenConsumptionPerSecond;
         readonly ShipMap _map;
         readonly SpreadingFault _fault;
         readonly float _systemFaultDecayPerSecond;
+        readonly ShipSystem _cooling;
+        readonly ThermalModel _thermal;
         float _elapsed;
 
         public ShipSimulation(
             ShipSystem reactor, ShipSystem lifeSupport, CryoBay cryoBay,
             IFaultDriver faultDriver, float oxygenConsumptionPerSecond, float startingOxygen = 1f,
-            ShipMap map = null, SpreadingFault fault = null, float systemFaultDecayPerSecond = 0f)
+            ShipMap map = null, SpreadingFault fault = null, float systemFaultDecayPerSecond = 0f,
+            ShipSystem cooling = null, ThermalModel thermal = null)
         {
             Reactor = reactor;
             LifeSupport = lifeSupport;
@@ -32,11 +48,15 @@ namespace Ship.Systems
             _map = map;
             _fault = fault;
             _systemFaultDecayPerSecond = systemFaultDecayPerSecond;
+            _cooling = cooling;
+            _thermal = thermal;
             Oxygen = Clamp01(startingOxygen);
         }
 
         public ShipSystem SystemFor(ShipSystemId id) =>
-            id == ShipSystemId.Reactor ? Reactor : LifeSupport;
+            id == ShipSystemId.Reactor ? Reactor :
+            id == ShipSystemId.Cooling ? _cooling :
+            LifeSupport;
 
         // --- Spreading-fault API (no-ops when no fault configured) ---
         public void SeedFault(ZoneId zone) => _fault?.Seed(zone);
@@ -63,18 +83,24 @@ namespace Ship.Systems
 
             Reactor.Decay(dt);
             LifeSupport.Decay(dt);
+            _cooling?.Decay(dt);
 
-            Power = Reactor.UngatedOutput;
+            float throttle = _thermal != null ? _thermal.ReactorThrottle : 1f;
+            float effectiveReactorOutput = Reactor.UngatedOutput * throttle;
+            Power = effectiveReactorOutput;
 
-            float powerSatisfaction = LifeSupport.Config.PowerDemand <= 0f
-                ? 1f
-                : Clamp01(Power / LifeSupport.Config.PowerDemand);
+            float totalPowerDemand = LifeSupport.Config.PowerDemand + (_cooling != null ? _cooling.Config.PowerDemand : 0f);
+            float powerSatisfaction = totalPowerDemand <= 0f ? 1f : Clamp01(Power / totalPowerDemand);
+
+            CoolingCapacity = (_cooling != null ? _cooling.UngatedOutput : 0f) * powerSatisfaction;
+            _thermal?.Tick(effectiveReactorOutput, CoolingCapacity, dt);
+
             float oxygenProduction = LifeSupport.UngatedOutput * powerSatisfaction;
-
             Oxygen = Clamp01(Oxygen + (oxygenProduction - _oxygenConsumptionPerSecond) * dt);
 
             bool cryoHazard = _fault != null && _fault.IsFaulted(ZoneId.CryoBay);
-            CryoBay.Tick(Oxygen, dt, cryoHazard);
+            bool overheating = _thermal != null && _thermal.CryoOverheating;
+            CryoBay.Tick(Oxygen, dt, cryoHazard, overheating);
         }
 
         static float Clamp01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
