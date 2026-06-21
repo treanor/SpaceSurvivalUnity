@@ -111,7 +111,7 @@ namespace Ship.Systems
             if (_reactorModel != null)
             {
                 _reactorModel.Tick(ReactorTemp, dt);
-                if (_reactorModel.HasMeltedDown) Reactor.Trip();
+                if (_reactorModel.HasMeltedDown) Reactor.Disable();
             }
 
             float oxygenProduction = LifeSupport.UngatedOutput * powerSatisfaction;

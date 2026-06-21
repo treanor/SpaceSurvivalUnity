@@ -42,5 +42,17 @@ namespace Ship.Systems.Tests
             Assert.AreEqual(0f, s.Condition, 0.001f);
             Assert.IsFalse(s.IsOnline);
         }
+
+        [Test]
+        public void Disabled_system_ignores_repair()
+        {
+            var s = new ShipSystem(ShipSystemId.Reactor, new ShipSystemConfig(100f, 0f, 0f, 0.5f), 1f);
+            s.Disable();
+            Assert.IsTrue(s.Disabled);
+            Assert.AreEqual(0f, s.Condition, 1e-4);
+            s.Repair(100f);
+            Assert.AreEqual(0f, s.Condition, 1e-4); // repair is a no-op
+            Assert.IsFalse(s.IsOnline);
+        }
     }
 }

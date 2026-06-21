@@ -45,5 +45,18 @@ namespace Ship.Systems.Tests
             Assert.IsFalse(sim.HasReactorMeltedDown);
             Assert.AreEqual(100f, sim.Power, 1e-3);
         }
+
+        [Test]
+        public void Melted_down_reactor_cannot_be_repaired_back()
+        {
+            var sim = Sim(new ReactorModel(0.1f, 0.95f, 0.5f), Thermal());
+            sim.OutputSetpoint = 1.0f;
+            for (int i = 0; i < 200; i++) sim.Tick(0.1f); // overheat -> meltdown
+            Assert.IsTrue(sim.HasReactorMeltedDown);
+            sim.Reactor.Repair(100f);   // player holds Repair on the dead reactor
+            sim.Tick(0.1f);
+            Assert.AreEqual(0f, sim.Power, 1e-3);       // still no power
+            Assert.IsFalse(sim.Reactor.IsOnline);       // stays offline
+        }
     }
 }
