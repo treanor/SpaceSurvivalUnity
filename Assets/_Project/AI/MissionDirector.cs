@@ -58,13 +58,13 @@ namespace Ship.AI
                 },
                 new Beat
                 {
-                    ObjectiveText = "Contain the fault",
+                    ObjectiveText = "Purge the fault at the source — hold to purge in the zone",
                     HasTarget = true, Target = faultSeedZone,
                     OnEnter = DirectorCommand.SeedFault(faultSeedZone),
                     OnEnterLines = new[]
                     {
-                        "...That's not in my fault library.",
-                        "Something's spreading through the conduits — toward the cryo bay. Contain it. Don't linger in it.",
+                        "...That's not in my fault library. And it doesn't care how well you repair — anything it touches just rots again while it's there.",
+                        "Don't fight it system by system. Get into the fault zone and HOLD to purge it at the source — then fall back, it builds up around you.",
                     },
                     Predicate = s => s.IsFaultExtinguished,
                     RequiresFaultCleared = true,

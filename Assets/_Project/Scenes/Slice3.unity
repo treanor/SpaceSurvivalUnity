@@ -800,13 +800,13 @@ MonoBehaviour:
   reactor: {fileID: 11400000, guid: fc87baef4d516b7448a1306bf2c31f66, type: 2}
   lifeSupport: {fileID: 11400000, guid: 997b5cce19d79754e826ef6d1871a67a, type: 2}
   cryoBay: {fileID: 11400000, guid: 08316825a5a0c1442aac41a623efa680, type: 2}
-  oxygenConsumptionPerSecond: 0.1
+  oxygenConsumptionPerSecond: 0.04
   reactorStartCondition: 0.15
   lifeSupportStartCondition: 0.2
   externalSeed: 1
   scriptedFaultTarget: 1
   scriptedFaultTime: 8
-  spreadingFault: {fileID: 11400000, guid: d7d406f30179e7942adba0e77a5358d5, type: 2}
+  spreadingFault: {fileID: 11400000, guid: 3c9f1a7be4d2486fa0b15e8c7d6f4920, type: 2}
   exposureDef: {fileID: 11400000, guid: 8d2b50d7164f0f04ab7d930730e227c7, type: 2}
   power: {fileID: 11400000, guid: 92a911e9bfb24784fa7246d974bf2b00, type: 2}
   oxygen: {fileID: 11400000, guid: 1c1caae9bbb37e64383ff3f887146688, type: 2}
