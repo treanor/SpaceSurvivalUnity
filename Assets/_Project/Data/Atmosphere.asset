@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Atmosphere
   m_EditorClassIdentifier: Ship.Game::Ship.AtmosphereDefinition
   managedZones: 00000000010000000200000003000000
-  o2GenPerOutput: 0.02
-  scrubPerOutput: 0.02
+  o2GenPerOutput: 1
+  scrubPerOutput: 1
   o2ConsumptionPerZone: 0.02
   co2ProductionPerZone: 0.02
   o2Threshold: 0.4

@@ -45,5 +45,22 @@ namespace Ship.Systems.Tests
             Assert.IsFalse(sim.HasAtmosphere);
             Assert.AreEqual(1f, sim.Oxygen, 1e-4); // started 1, production >> consumption -> clamped at 1
         }
+
+        [Test]
+        public void Scene_lifesupport_output_sustains_breathable_atmosphere_at_full_power()
+        {
+            // Regression for the "oxygen keeps falling" tuning bug: the real LifeSupport
+            // asset outputs 0.2 (maxOutput 0.2 x full satisfaction), split across 4 zones.
+            // The atmosphere gen/scrub coefficients (1.0) must be tuned so a fully-powered,
+            // all-maintained ship HOLDS breathable. With the old 0.02 coeffs this failed.
+            var zones4 = new[] { ZoneId.Reactor, ZoneId.LifeSupport, ZoneId.CryoBay, ZoneId.Corridor };
+            var life = new ShipSystem(ShipSystemId.LifeSupport, new ShipSystemConfig(0.2f, 0f, 0f, 0.5f), 1f);
+            var atmo = new AtmosphereModel(zones4, 1f, 1f, 0.02f, 0.02f, 0.4f, 0.6f, 0.02f, 0.5f, 1f);
+            var sim = new ShipSimulation(Reactor(), life, Bay(), null, 0f,
+                cooling: null, thermal: null, reactorModel: null, atmosphere: atmo);
+            for (int i = 0; i < 600; i++) sim.Tick(0.1f); // 60s
+            Assert.IsTrue(sim.ZoneBreathable(ZoneId.CryoBay), "cryo zone must stay breathable at full power");
+            Assert.AreEqual(50, sim.CryoBay.SoulsRemaining);
+        }
     }
 }
