@@ -51,7 +51,7 @@ namespace Ship
                 }
                 GUILayout.Label($"Faulted zones: {sim.FaultedZoneCount}   Extinguished: {sim.IsFaultExtinguished}");
             }
-            else GUILayout.Label("(spreading fault not configured on host)");
+            else GUILayout.Label("(fault parked — re-enable on the host's 'enableFault')");
             GUILayout.Space(8);
 
             GUILayout.Label("— PLAYER POSITION (exposure) —");

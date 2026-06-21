@@ -385,6 +385,8 @@ MonoBehaviour:
   lifeSupport: {fileID: 11400000, guid: 997b5cce19d79754e826ef6d1871a67a, type: 2}
   cryoBay: {fileID: 11400000, guid: 08316825a5a0c1442aac41a623efa680, type: 2}
   oxygenConsumptionPerSecond: 0.1
+  enableEntropy: 0
+  enableFault: 0
   reactorStartCondition: 1
   lifeSupportStartCondition: 1
   externalSeed: 1
