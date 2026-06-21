@@ -26,6 +26,15 @@ namespace Ship.Systems
             set { if (_thermal != null) _thermal.ReactorShare = value; }
         }
 
+        public bool HasReactorModel => _reactorModel != null;
+        public float MeltdownProgress => _reactorModel != null ? _reactorModel.MeltdownProgress : 0f;
+        public bool HasReactorMeltedDown => _reactorModel != null && _reactorModel.HasMeltedDown;
+        public float OutputSetpoint
+        {
+            get => _reactorModel != null ? _reactorModel.OutputSetpoint : 1f;
+            set { if (_reactorModel != null) _reactorModel.OutputSetpoint = value; }
+        }
+
         readonly IFaultDriver _faultDriver;
         readonly float _oxygenConsumptionPerSecond;
         readonly ShipMap _map;
@@ -33,13 +42,14 @@ namespace Ship.Systems
         readonly float _systemFaultDecayPerSecond;
         readonly ShipSystem _cooling;
         readonly ThermalModel _thermal;
+        readonly ReactorModel _reactorModel;
         float _elapsed;
 
         public ShipSimulation(
             ShipSystem reactor, ShipSystem lifeSupport, CryoBay cryoBay,
             IFaultDriver faultDriver, float oxygenConsumptionPerSecond, float startingOxygen = 1f,
             ShipMap map = null, SpreadingFault fault = null, float systemFaultDecayPerSecond = 0f,
-            ShipSystem cooling = null, ThermalModel thermal = null)
+            ShipSystem cooling = null, ThermalModel thermal = null, ReactorModel reactorModel = null)
         {
             Reactor = reactor;
             LifeSupport = lifeSupport;
@@ -51,6 +61,7 @@ namespace Ship.Systems
             _systemFaultDecayPerSecond = systemFaultDecayPerSecond;
             _cooling = cooling;
             _thermal = thermal;
+            _reactorModel = reactorModel;
             Oxygen = Clamp01(startingOxygen);
         }
 
@@ -86,8 +97,9 @@ namespace Ship.Systems
             LifeSupport.Decay(dt);
             _cooling?.Decay(dt);
 
+            float setpoint = _reactorModel != null ? _reactorModel.OutputSetpoint : 1f;
             float throttle = _thermal != null ? _thermal.ReactorThrottle : 1f;
-            float effectiveReactorOutput = Reactor.UngatedOutput * throttle;
+            float effectiveReactorOutput = Reactor.UngatedOutput * setpoint * throttle;
             Power = effectiveReactorOutput;
 
             float totalPowerDemand = LifeSupport.Config.PowerDemand + (_cooling != null ? _cooling.Config.PowerDemand : 0f);
@@ -95,6 +107,12 @@ namespace Ship.Systems
 
             CoolingCapacity = (_cooling != null ? _cooling.UngatedOutput : 0f) * powerSatisfaction;
             _thermal?.Tick(effectiveReactorOutput, CoolingCapacity, dt);
+
+            if (_reactorModel != null)
+            {
+                _reactorModel.Tick(ReactorTemp, dt);
+                if (_reactorModel.HasMeltedDown) Reactor.Trip();
+            }
 
             float oxygenProduction = LifeSupport.UngatedOutput * powerSatisfaction;
             Oxygen = Clamp01(Oxygen + (oxygenProduction - _oxygenConsumptionPerSecond) * dt);
