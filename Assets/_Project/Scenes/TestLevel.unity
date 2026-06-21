@@ -347,6 +347,10 @@ MonoBehaviour:
   oxygenConsumptionPerSecond: 0.1
   enableEntropy: 0
   enableFault: 0
+  enableCooling: 1
+  coolingDef: {fileID: 11400000, guid: 6f833074323782e43bf24b9175c369c4, type: 2}
+  thermalDef: {fileID: 11400000, guid: 03610574628a56b4d9f3f22a92be2b5d, type: 2}
+  coolingStartCondition: 1
   reactorStartCondition: 0.3
   lifeSupportStartCondition: 0.3
   externalSeed: 0
