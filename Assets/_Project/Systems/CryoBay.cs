@@ -13,19 +13,22 @@ namespace Ship.Systems
         readonly float _oxygenThreshold;
         readonly float _secondsPerSoulLost;
         readonly float _zoneHazardSecondsPerSoul;
+        readonly float _overheatSecondsPerSoul;
         float _starveTimer;
         float _hazardTimer;
+        float _overheatTimer;
 
         public CryoBay(int soulsTotal, float oxygenThreshold, float secondsPerSoulLost,
-            float zoneHazardSecondsPerSoul = 1f)
+            float zoneHazardSecondsPerSoul = 1f, float overheatSecondsPerSoul = 1f)
         {
             SoulsTotal = soulsTotal;
             _oxygenThreshold = oxygenThreshold;
             _secondsPerSoulLost = secondsPerSoulLost;
             _zoneHazardSecondsPerSoul = zoneHazardSecondsPerSoul;
+            _overheatSecondsPerSoul = overheatSecondsPerSoul;
         }
 
-        public void Tick(float oxygen, float dt, bool zoneHazard = false)
+        public void Tick(float oxygen, float dt, bool zoneHazard = false, bool overheating = false)
         {
             if (oxygen >= _oxygenThreshold) _starveTimer = 0f;
             else
@@ -49,8 +52,19 @@ namespace Ship.Systems
             }
             else _hazardTimer = 0f;
 
-            if (SoulsLost >= SoulsTotal) { _starveTimer = 0f; _hazardTimer = 0f; }
-            AtRisk = (oxygen < _oxygenThreshold) || zoneHazard;
+            if (overheating)
+            {
+                _overheatTimer += dt;
+                while (_overheatTimer >= _overheatSecondsPerSoul && SoulsLost < SoulsTotal)
+                {
+                    SoulsLost++;
+                    _overheatTimer -= _overheatSecondsPerSoul;
+                }
+            }
+            else _overheatTimer = 0f;
+
+            if (SoulsLost >= SoulsTotal) { _starveTimer = 0f; _hazardTimer = 0f; _overheatTimer = 0f; }
+            AtRisk = (oxygen < _oxygenThreshold) || zoneHazard || overheating;
         }
     }
 }

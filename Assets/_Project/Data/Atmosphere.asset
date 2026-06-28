@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5dcfccbaf40c6a419a88c96fb13de2e, type: 3}
+  m_Name: Atmosphere
+  m_EditorClassIdentifier: Ship.Game::Ship.AtmosphereDefinition
+  managedZones: 00000000010000000200000003000000
+  o2GenPerOutput: 1
+  scrubPerOutput: 1
+  o2ConsumptionPerZone: 0.02
+  co2ProductionPerZone: 0.02
+  o2Threshold: 0.4
+  co2ToxicThreshold: 0.6
+  reserveRefillRate: 0.02
+  reserveFloodAmount: 0.5
+  startingReserve: 1

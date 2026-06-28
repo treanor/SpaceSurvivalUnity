@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46d82e494d39a594495bd8432343cbaa, type: 3}
+  m_Name: Thermal
+  m_EditorClassIdentifier: Ship.Game::Ship.ThermalDefinition
+  reactorHeatPerOutput: 0.003
+  coolingPerCapacity: 0.006
+  cryoHeatLoad: 0.05
+  throttleStartTemp: 0.7
+  throttleFloor: 0.2
+  cryoOverheatThreshold: 0.7
+  cryoOverheatSecondsPerSoul: 3

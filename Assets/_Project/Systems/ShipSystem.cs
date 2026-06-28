@@ -16,11 +16,16 @@ namespace Ship.Systems
         }
 
         public bool IsOnline => Condition > 0f;
+        public bool Disabled { get; private set; }
         public float UngatedOutput => Config.MaxOutput * Condition;
 
         public void Trip() => Condition = 0f;
         public void Decay(float dt) => Condition = Clamp01(Condition - Config.DecayPerSecond * dt);
-        public void Repair(float dt) => Condition = Clamp01(Condition + Config.RepairPerSecond * dt);
+        public void Repair(float dt) { if (Disabled) return; Condition = Clamp01(Condition + Config.RepairPerSecond * dt); }
+
+        /// Permanently destroy this system (e.g. reactor meltdown). Pins Condition to 0
+        /// and makes Repair a no-op — unlike Trip(), this cannot be repaired back.
+        public void Disable() { Disabled = true; Condition = 0f; }
 
         /// Absolute condition loss (e.g. a fault gnawing at the system this tick).
         public void ApplyDamage(float amount) => Condition = Clamp01(Condition - amount);
