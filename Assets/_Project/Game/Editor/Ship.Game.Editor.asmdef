@@ -1,0 +1,7 @@
+{
+  "name": "Ship.Game.Editor",
+  "rootNamespace": "Ship.EditorTools",
+  "references": ["Ship.Game"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

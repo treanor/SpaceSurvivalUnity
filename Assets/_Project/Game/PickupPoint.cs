@@ -2,18 +2,22 @@ using UnityEngine;
 
 namespace Ship
 {
-    /// Stub pickup that proves the Press verb: logs + destroys itself. Real inventory
-    /// arrives with the supply-chain system later.
+    /// Pickup emitter (the "scrap pile's doorbell"). On interact it announces the item on the pickup
+    /// channel and removes itself. Doesn't read the actor — it just rings the bell; the listener adds
+    /// it to inventory.
     public sealed class PickupPoint : MonoBehaviour, IInteractable
     {
-        [SerializeField] string itemName = "Power Cell";
+        [SerializeField] ItemDefinition item;
+        [SerializeField] ScriptableEventItemDefinition pickedUp;
 
-        public string Prompt => $"Pick up {itemName}";
-        public bool CanInteract => true;
         public InteractionKind Kind => InteractionKind.Press;
-        public void Interact(float dt)
+        public bool CanInteract(IInteractor actor) => item != null;
+        public string GetPrompt(IInteractor actor) => item != null ? $"Pick up {item.Label}" : "Pick up";
+
+        public void Interact(IInteractor actor, float dt)
         {
-            Debug.Log($"[Pickup] {itemName}");
+            if (pickedUp != null) pickedUp.Raise(item);
+            else Debug.LogWarning($"[PickupPoint] {name} has no pickup event channel assigned.");
             Destroy(gameObject);
         }
     }

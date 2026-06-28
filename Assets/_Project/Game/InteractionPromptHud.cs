@@ -2,7 +2,9 @@ using UnityEngine;
 
 namespace Ship
 {
-    /// Greybox look-at prompt: a centre reticle + the current interactable's prompt.
+    /// Greybox look-at prompt: a centre reticle + the current interactable's prompt. The prompt shows
+    /// whenever you're aimed at an interactable (so "Need: Power Cell" displays before you can act);
+    /// the [E]/[hold E] verb hint only appears when you can actually interact.
     public sealed class InteractionPromptHud : MonoBehaviour
     {
         [SerializeField] PlayerInteractor interactor;
@@ -14,11 +16,16 @@ namespace Ship
 
             if (interactor == null) return;
             var target = interactor.Current;
-            if (target == null || !target.CanInteract) return;
+            if (target == null) return;
 
-            string verb = target.Kind == InteractionKind.Hold ? "[hold E]" : "[E]";
+            string prompt = target.GetPrompt(interactor);
+            if (string.IsNullOrEmpty(prompt)) return;
+
+            string verb = target.CanInteract(interactor)
+                ? (target.Kind == InteractionKind.Hold ? "   [hold E]" : "   [E]")
+                : "";
             var style = new GUIStyle(GUI.skin.box) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
-            GUI.Box(new Rect(cx - 160f, cy + 16f, 320f, 28f), $"{target.Prompt}   {verb}", style);
+            GUI.Box(new Rect(cx - 180f, cy + 16f, 360f, 28f), prompt + verb, style);
         }
     }
 }

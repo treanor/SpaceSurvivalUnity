@@ -35,7 +35,7 @@ namespace Ship
             }
 
                         if (interactor && interactor.Purging) GUILayout.Label("[hold] PURGING zone...");
-            else if (interactor && interactor.Current != null) GUILayout.Label("[look] " + interactor.Current.Prompt);
+            else if (interactor && interactor.Current != null) GUILayout.Label("[look] " + interactor.Current.GetPrompt(interactor));
             if (outcome) GUILayout.Label($"STATUS    {outcome.Current}");
             GUILayout.EndArea();
         }
