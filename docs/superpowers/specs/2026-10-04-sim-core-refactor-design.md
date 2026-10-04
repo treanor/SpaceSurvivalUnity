@@ -68,7 +68,7 @@ public sealed class PowerGrid
     public float Satisfaction { get; }    // TotalDemand <= 0 ? 1 : Clamp01(Supply / TotalDemand)
     public PowerConsumer AddConsumer(string name, float demand);
     public void RemoveConsumer(PowerConsumer c);
-    internal void SetSupply(float supply); // recomputes Satisfaction
+    public void SetSupply(float supply);   // recomputes Satisfaction; only ShipSimulation calls it (public for tests)
 }
 
 public sealed class PowerConsumer
@@ -81,7 +81,7 @@ public sealed class PowerConsumer
 ```
 
 - `ShipSimulation` registers Life Support and Cooling from their `ShipSystemConfig.PowerDemand`.
-- Game-layer machines register themselves (`host.Simulation.Grid.AddConsumer(...)` in `OnEnable`, remove in `OnDisable`).
+- Game-layer machines register themselves (`host.Simulation.Grid.AddConsumer(...)` in `Start` — after the host's `Awake` built the sim — and remove in `OnDestroy`).
 - Ordering: the sim sets supply then reads satisfaction in the same tick for its own consumers; external consumers read the latest computed value (≤ one tick stale — acceptable).
 - `Satisfaction` is a single grid-wide number today because allocation is proportional; the per-consumer accessor exists so priority allocation can later change it without touching callers.
 
@@ -141,7 +141,7 @@ The fault is always present; it is inert until something calls `Fault.Seed(zone)
 | `SystemsTestBench` | Reads `host.Simulation.{Thermal,Atmosphere,ReactorControl,Fault,Systems,Grid}` directly; drops `HasX` branches |
 | `PlayerInteractor` | Uses `host.Exposure` / `host.TryPurgeCurrentZone`; no `SpreadingMode` |
 | `InstallPoint` | `host.Simulation.Systems[system].Restore()` |
-| `FabricatorPoint` | Registers a `PowerConsumer` (`powerDemand` field); prompt "no power" when `!consumer.IsPowered(powerThreshold)`; drops `powerSystem` |
+| `FabricatorPoint` | Registers a `PowerConsumer` (`powerDemand` field, **0** in TestLevel until thermal dissipation exists — extra steady load melts the reactor); prompt "no power" when `!consumer.IsPowered(powerThreshold)` (TestLevel 0.75: satisfaction 0.5 before reactor install, 1.0 after); drops `powerSystem` |
 | `QuestRunner` | Primes by iterating `simHost.Simulation.Systems` |
 | `ShipSystemDefinition`, `CryoBayDefinition`, others | Remove dead fields only |
 
