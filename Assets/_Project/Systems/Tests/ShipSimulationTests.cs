@@ -1,59 +1,80 @@
+using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 
 namespace Ship.Systems.Tests
 {
-    public class ShipSimulationTests
+    public sealed class ShipSimulationTests
     {
-        static ShipSimulation MakeSim(IFaultDriver driver)
+        [Test]
+        public void Nominal_ship_holds_breathable_air_and_souls()
         {
-            var reactor = new ShipSystem(ShipSystemId.Reactor, new ShipSystemConfig(100f, 0f, 0f, 0.5f));
-            var life = new ShipSystem(ShipSystemId.LifeSupport, new ShipSystemConfig(0.2f, 60f, 0f, 0.5f));
-            var bay = new CryoBay(50, 0.3f, 2f);
-            return new ShipSimulation(reactor, life, bay, driver, oxygenConsumptionPerSecond: 0.1f, startingOxygen: 1f);
-        }
-
-        static void Advance(ShipSimulation sim, float seconds, float dt = 0.1f)
-        {
-            int steps = (int)(seconds / dt);
-            for (int i = 0; i < steps; i++) sim.Tick(dt);
+            var sim = new SimBuilder().Build();
+            SimBuilder.Advance(sim, 60f);
+            Assert.IsTrue(sim.Atmosphere.Breathable(ZoneId.CryoBay));
+            Assert.AreEqual(50, sim.Cryo.SoulsRemaining);
+            Assert.IsFalse(sim.ReactorControl.HasMeltedDown);
         }
 
         [Test]
-        public void NominalShip_HoldsOxygenAndSouls()
+        public void Life_support_tripped_fouls_air_and_souls_die()
         {
-            var sim = MakeSim(null);
-            Advance(sim, 60f);
-            Assert.GreaterOrEqual(sim.Oxygen, 0.3f);
-            Assert.AreEqual(50, sim.CryoBay.SoulsRemaining);
+            var sim = new SimBuilder().Build();
+            sim.Systems[ShipSystemId.LifeSupport].Trip();
+            SimBuilder.Advance(sim, 60f);
+            Assert.IsFalse(sim.Atmosphere.Breathable(ZoneId.CryoBay));
+            Assert.Less(sim.Cryo.SoulsRemaining, 50);
         }
 
         [Test]
-        public void LifeSupportTrips_OxygenDrains_SoulsBeginToDie()
+        public void Reactor_tripped_starves_the_grid_and_fouls_air()
         {
-            var sim = MakeSim(new ScriptedFaultDriver(ShipSystemId.LifeSupport, 0f));
-            Advance(sim, 30f);
-            Assert.Less(sim.Oxygen, 0.3f);
-            Assert.Less(sim.CryoBay.SoulsRemaining, 50);
+            var sim = new SimBuilder().Build();
+            sim.Systems[ShipSystemId.Reactor].Trip();
+            SimBuilder.Advance(sim, 60f);
+            Assert.AreEqual(0f, sim.Power, 1e-6);
+            Assert.AreEqual(0f, sim.Grid.Satisfaction, 1e-6);
+            Assert.IsFalse(sim.Atmosphere.Breathable(ZoneId.CryoBay));
         }
 
         [Test]
-        public void ReactorTrips_CascadesThroughLifeSupport_DrainsOxygen()
+        public void Restoring_life_support_in_time_prevents_soul_loss()
         {
-            var sim = MakeSim(new ScriptedFaultDriver(ShipSystemId.Reactor, 0f));
-            Advance(sim, 30f);
-            Assert.Less(sim.Oxygen, 0.3f);
+            var sim = new SimBuilder().Build();
+            sim.Systems[ShipSystemId.LifeSupport].Trip();
+            SimBuilder.Advance(sim, 5f);
+            sim.Systems[ShipSystemId.LifeSupport].Restore();
+            SimBuilder.Advance(sim, 60f);
+            Assert.IsTrue(sim.Atmosphere.Breathable(ZoneId.CryoBay));
+            Assert.AreEqual(50, sim.Cryo.SoulsRemaining);
         }
 
         [Test]
-        public void RepairingLifeSupportInTime_PreventsSoulLoss()
+        public void Ctor_rejects_a_missing_part()
         {
-            var sim = MakeSim(new ScriptedFaultDriver(ShipSystemId.LifeSupport, 0f));
-            Advance(sim, 3f);
-            Assert.AreEqual(50, sim.CryoBay.SoulsRemaining);
-            for (int i = 0; i < 20; i++) { sim.LifeSupport.Repair(0.1f); sim.Tick(0.1f); }
-            Advance(sim, 20f);
-            Assert.GreaterOrEqual(sim.Oxygen, 0.3f);
-            Assert.AreEqual(50, sim.CryoBay.SoulsRemaining);
+            Assert.Throws<ArgumentNullException>(() => new SimBuilder { Thermal = null }.Build());
+            Assert.Throws<ArgumentNullException>(() => new SimBuilder { Fault = null }.Build());
+        }
+
+        [Test]
+        public void Ctor_requires_the_core_systems()
+        {
+            var b = new SimBuilder();
+            var onlyTwo = new ShipSystems(new[]
+            {
+                new ShipSystem(ShipSystemId.Reactor, new ShipSystemConfig(100f, 0f, 0f, 0.5f)),
+                new ShipSystem(ShipSystemId.LifeSupport, new ShipSystemConfig(0.2f, 60f, 0f, 0.5f)),
+            });
+            Assert.Throws<KeyNotFoundException>(() => new ShipSimulation(
+                onlyTwo, b.ReactorControl, b.Thermal, b.Atmosphere, b.Cryo, ZoneId.CryoBay, b.Map, b.Fault, 0f));
+        }
+
+        [Test]
+        public void Core_consumers_are_registered_on_the_grid()
+        {
+            var sim = new SimBuilder().Build();
+            Assert.AreEqual(2, sim.Grid.Consumers.Count);
+            Assert.AreEqual(100f, sim.Grid.TotalDemand, 1e-4); // life support 60 + cooling 40
         }
     }
 }

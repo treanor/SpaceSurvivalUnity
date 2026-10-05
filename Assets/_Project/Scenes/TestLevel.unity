@@ -855,27 +855,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ship.Game::Ship.ShipSimulationHost
   reactor: {fileID: 11400000, guid: fc87baef4d516b7448a1306bf2c31f66, type: 2}
   lifeSupport: {fileID: 11400000, guid: 997b5cce19d79754e826ef6d1871a67a, type: 2}
-  cryoBay: {fileID: 11400000, guid: 08316825a5a0c1442aac41a623efa680, type: 2}
-  oxygenConsumptionPerSecond: 0.1
-  enableEntropy: 0
-  enableFault: 0
-  enableCooling: 1
   coolingDef: {fileID: 11400000, guid: 6f833074323782e43bf24b9175c369c4, type: 2}
-  thermalDef: {fileID: 11400000, guid: 03610574628a56b4d9f3f22a92be2b5d, type: 2}
-  coolingStartCondition: 1
   reactorStartCondition: 0.5
   lifeSupportStartCondition: 0.5
-  externalSeed: 0
-  scriptedFaultTarget: 1
-  scriptedFaultTime: 20
-  enableAtmosphere: 1
-  atmosphereDef: {fileID: 11400000, guid: 69beacb214fd59340928af376c64b8c2, type: 2}
-  enableReactorModel: 1
+  coolingStartCondition: 1
+  enableEntropy: 0
   reactorDef: {fileID: 11400000, guid: f9328c429fed40c4e8ac4a8487cd9db0, type: 2}
-  spreadingFault: {fileID: 0}
-  exposureDef: {fileID: 0}
+  thermalDef: {fileID: 11400000, guid: 03610574628a56b4d9f3f22a92be2b5d, type: 2}
+  atmosphereDef: {fileID: 11400000, guid: 69beacb214fd59340928af376c64b8c2, type: 2}
+  cryoBay: {fileID: 11400000, guid: 08316825a5a0c1442aac41a623efa680, type: 2}
+  spreadingFault: {fileID: 11400000, guid: d7d406f30179e7942adba0e77a5358d5, type: 2}
+  exposureDef: {fileID: 11400000, guid: 8d2b50d7164f0f04ab7d930730e227c7, type: 2}
+  autoSeedFault: 0
   power: {fileID: 0}
-  oxygen: {fileID: 0}
   soulsRemaining: {fileID: 0}
 --- !u!114 &722471773
 MonoBehaviour:
@@ -1454,8 +1446,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eaef427aaddc36f49ba707d28bea51d1, type: 2}
   - {fileID: 11400000, guid: e6c8c942d9e43b346b7e6407c7286050, type: 2}
   - {fileID: 11400000, guid: 8dff507c2f2ee2445b3b9ffefc5c1b46, type: 2}
-  finishedLine: "That's the worst of it. We're still here \u2014 and that's the job
-    now."
+  finishedLine: "That's the worst of it. We're still here \u2014 and that's the job now."
   simHost: {fileID: 722471772}
   inventoryChanged: {fileID: 11400000, guid: ef239c0f7ed36c445b6d852c3a533a6a, type: 2}
   zoneEntered: {fileID: 11400000, guid: 0c8fa57bdb9809047a87775517382960, type: 2}

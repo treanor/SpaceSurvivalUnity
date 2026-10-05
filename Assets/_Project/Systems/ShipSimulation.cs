@@ -1,154 +1,86 @@
+using System;
+
 namespace Ship.Systems
 {
-    /// Owns the systems and the power -> oxygen -> souls wiring. With a ShipMap +
-    /// SpreadingFault (slice 2), faulted zones gnaw their housed system and a
-    /// faulted cryo room jeopardizes souls directly. Tick(dt) advances one step.
-    /// Cooling and thermal are opt-in trailing params; when both are null the Tick
-    /// path is byte-for-byte equivalent to the pre-thermal behaviour.
+    /// The whole ship, ticked in one fixed causal order:
+    /// fault -> decay -> reactor/grid -> thermal -> meltdown -> atmosphere -> cryo.
+    /// Every part is required — nothing is optional, so nothing needs a null check. Callers read and
+    /// drive the parts directly (Grid, Thermal, Atmosphere, ReactorControl, Fault, Cryo, Systems).
     public sealed class ShipSimulation
     {
-        public ShipSystem Reactor { get; }
-        public ShipSystem LifeSupport { get; }
-        public CryoBay CryoBay { get; }
+        public ShipSystems Systems { get; }
+        public PowerGrid Grid { get; } = new PowerGrid();
+        public ReactorModel ReactorControl { get; }
+        public ThermalModel Thermal { get; }
+        public AtmosphereModel Atmosphere { get; }
+        public CryoBay Cryo { get; }
+        public ZoneId CryoZone { get; }
+        public ShipMap Map { get; }
+        public SpreadingFault Fault { get; }
 
+        /// Reactor output this tick (after setpoint and thermal throttle) = grid supply.
         public float Power { get; private set; }
-        /// Legacy single-oxygen readout. With NO atmosphere it is the integrated ship O2.
-        /// With an AtmosphereModel it MIRRORS the cryo zone's O2 — an equilibrium value, NOT a
-        /// "fully restored" signal. Do not gate progression on `Oxygen >= X` under atmosphere;
-        /// use ZoneBreathable(ZoneId.CryoBay) instead. (See MissionDirector beat-1 caveat.)
-        public float Oxygen { get; private set; }
-
+        /// Cooling actually delivered this tick (cooling output x its power satisfaction).
         public float CoolingCapacity { get; private set; }
-        public bool HasThermal => _thermal != null;
-        public float ReactorTemp => _thermal != null ? _thermal.ReactorTemp : 0f;
-        public float CryoTemp => _thermal != null ? _thermal.CryoTemp : 0f;
-        public bool CryoOverheating => _thermal != null && _thermal.CryoOverheating;
-        public float ReactorThrottle => _thermal != null ? _thermal.ReactorThrottle : 1f;
-        public float ReactorShare
-        {
-            get => _thermal != null ? _thermal.ReactorShare : 0.5f;
-            set { if (_thermal != null) _thermal.ReactorShare = value; }
-        }
 
-        public bool HasReactorModel => _reactorModel != null;
-        public float MeltdownProgress => _reactorModel != null ? _reactorModel.MeltdownProgress : 0f;
-        public bool HasReactorMeltedDown => _reactorModel != null && _reactorModel.HasMeltedDown;
-        public float OutputSetpoint
-        {
-            get => _reactorModel != null ? _reactorModel.OutputSetpoint : 1f;
-            set { if (_reactorModel != null) _reactorModel.OutputSetpoint = value; }
-        }
-
-        public bool HasAtmosphere => _atmosphere != null;
-        public float ZoneO2(ZoneId z) => _atmosphere != null ? _atmosphere.O2(z) : Oxygen;
-        public float ZoneCO2(ZoneId z) => _atmosphere != null ? _atmosphere.CO2(z) : 0f;
-        public bool ZoneBreathable(ZoneId z) => _atmosphere == null || _atmosphere.Breathable(z);
-        public bool ZoneMaintained(ZoneId z) => _atmosphere != null && _atmosphere.IsMaintained(z);
-        public void SetZoneMaintained(ZoneId z, bool on) { if (_atmosphere != null) _atmosphere.SetMaintained(z, on); }
-        public float O2Reserve => _atmosphere != null ? _atmosphere.O2Reserve : 0f;
-        public void FloodZone(ZoneId z) { if (_atmosphere != null) _atmosphere.FloodZone(z); }
-
-        readonly IFaultDriver _faultDriver;
-        readonly float _oxygenConsumptionPerSecond;
-        readonly ShipMap _map;
-        readonly SpreadingFault _fault;
+        readonly ShipSystem _reactor, _lifeSupport, _cooling;
+        readonly PowerConsumer _lifeSupportPower, _coolingPower;
         readonly float _systemFaultDecayPerSecond;
-        readonly ShipSystem _cooling;
-        readonly ThermalModel _thermal;
-        readonly ReactorModel _reactorModel;
-        readonly AtmosphereModel _atmosphere;
-        float _elapsed;
 
         public ShipSimulation(
-            ShipSystem reactor, ShipSystem lifeSupport, CryoBay cryoBay,
-            IFaultDriver faultDriver, float oxygenConsumptionPerSecond, float startingOxygen = 1f,
-            ShipMap map = null, SpreadingFault fault = null, float systemFaultDecayPerSecond = 0f,
-            ShipSystem cooling = null, ThermalModel thermal = null, ReactorModel reactorModel = null,
-            AtmosphereModel atmosphere = null)
+            ShipSystems systems, ReactorModel reactorControl, ThermalModel thermal, AtmosphereModel atmosphere,
+            CryoBay cryo, ZoneId cryoZone, ShipMap map, SpreadingFault fault, float systemFaultDecayPerSecond)
         {
-            Reactor = reactor;
-            LifeSupport = lifeSupport;
-            CryoBay = cryoBay;
-            _faultDriver = faultDriver;
-            _oxygenConsumptionPerSecond = oxygenConsumptionPerSecond;
-            _map = map;
-            _fault = fault;
+            Systems = systems ?? throw new ArgumentNullException(nameof(systems));
+            ReactorControl = reactorControl ?? throw new ArgumentNullException(nameof(reactorControl));
+            Thermal = thermal ?? throw new ArgumentNullException(nameof(thermal));
+            Atmosphere = atmosphere ?? throw new ArgumentNullException(nameof(atmosphere));
+            Cryo = cryo ?? throw new ArgumentNullException(nameof(cryo));
+            Map = map ?? throw new ArgumentNullException(nameof(map));
+            Fault = fault ?? throw new ArgumentNullException(nameof(fault));
+            CryoZone = cryoZone;
             _systemFaultDecayPerSecond = systemFaultDecayPerSecond;
-            _cooling = cooling;
-            _thermal = thermal;
-            _reactorModel = reactorModel;
-            _atmosphere = atmosphere;
-            Oxygen = Clamp01(startingOxygen);
+
+            _reactor = systems[ShipSystemId.Reactor];
+            _lifeSupport = systems[ShipSystemId.LifeSupport];
+            _cooling = systems[ShipSystemId.Cooling];
+
+            _lifeSupportPower = Grid.AddConsumer("Life Support", _lifeSupport.Config.PowerDemand);
+            _coolingPower = Grid.AddConsumer("Cooling", _cooling.Config.PowerDemand);
         }
-
-        public ShipSystem SystemFor(ShipSystemId id) =>
-            id == ShipSystemId.Reactor ? Reactor :
-            id == ShipSystemId.Cooling ? _cooling :
-            LifeSupport;
-
-        // --- Spreading-fault API (no-ops when no fault configured) ---
-        public void SeedFault(ZoneId zone) => _fault?.Seed(zone);
-        public void PurgeTick(ZoneId zone, float dt) => _fault?.PurgeTick(zone, dt);
-        public bool IsZoneFaulted(ZoneId zone) => _fault != null && _fault.IsFaulted(zone);
-        public int FaultedZoneCount => _fault?.FaultedCount ?? 0;
-        public bool IsFaultExtinguished => _fault == null || _fault.IsExtinguished;
 
         public void Tick(float dt)
         {
-            _elapsed += dt;
-            _faultDriver?.Apply(this, _elapsed, dt);
-
-            if (_fault != null && _map != null)
+            // 1. The fault spreads; faulted zones gnaw at the system they house.
+            Fault.Tick(Map, dt);
+            foreach (var zone in Map.AllZones)
             {
-                _fault.Tick(_map, dt);
-                foreach (var zone in _map.AllZones)
-                {
-                    if (!_fault.IsFaulted(zone)) continue;
-                    var sysId = _map.SystemAt(zone);
-                    if (sysId.HasValue) SystemFor(sysId.Value).ApplyDamage(_systemFaultDecayPerSecond * dt);
-                }
+                if (!Fault.IsFaulted(zone)) continue;
+                var sysId = Map.SystemAt(zone);
+                if (sysId.HasValue && Systems.TryGet(sysId.Value, out var housed))
+                    housed.ApplyDamage(_systemFaultDecayPerSecond * dt);
             }
 
-            Reactor.Decay(dt);
-            LifeSupport.Decay(dt);
-            _cooling?.Decay(dt);
+            // 2. Entropy.
+            foreach (var s in Systems) s.Decay(dt);
 
-            float setpoint = _reactorModel != null ? _reactorModel.OutputSetpoint : 1f;
-            float throttle = _thermal != null ? _thermal.ReactorThrottle : 1f;
-            float effectiveReactorOutput = Reactor.UngatedOutput * setpoint * throttle;
-            Power = effectiveReactorOutput;
+            // 3. Reactor output feeds the grid.
+            Power = _reactor.UngatedOutput * ReactorControl.OutputSetpoint * Thermal.ReactorThrottle;
+            Grid.SetSupply(Power);
 
-            float totalPowerDemand = LifeSupport.Config.PowerDemand + (_cooling != null ? _cooling.Config.PowerDemand : 0f);
-            float powerSatisfaction = totalPowerDemand <= 0f ? 1f : Clamp01(Power / totalPowerDemand);
+            // 4. Heat.
+            CoolingCapacity = _cooling.UngatedOutput * _coolingPower.Satisfaction;
+            Thermal.Tick(Power, CoolingCapacity, dt);
 
-            CoolingCapacity = (_cooling != null ? _cooling.UngatedOutput : 0f) * powerSatisfaction;
-            _thermal?.Tick(effectiveReactorOutput, CoolingCapacity, dt);
+            // 5. Meltdown is terminal for the reactor.
+            ReactorControl.Tick(Thermal.ReactorTemp, dt);
+            if (ReactorControl.HasMeltedDown) _reactor.Disable();
 
-            if (_reactorModel != null)
-            {
-                _reactorModel.Tick(ReactorTemp, dt);
-                if (_reactorModel.HasMeltedDown) Reactor.Disable();
-            }
+            // 6. Air.
+            Atmosphere.Tick(_lifeSupport.UngatedOutput * _lifeSupportPower.Satisfaction, dt);
 
-            bool cryoHazard = _fault != null && _fault.IsFaulted(ZoneId.CryoBay);
-            bool overheating = _thermal != null && _thermal.CryoOverheating;
-
-            if (_atmosphere != null)
-            {
-                float lifeSupportOutput = LifeSupport.UngatedOutput * powerSatisfaction;
-                _atmosphere.Tick(lifeSupportOutput, dt);
-                Oxygen = _atmosphere.O2(ZoneId.CryoBay); // legacy mirror
-                float cryoSignal = _atmosphere.Breathable(ZoneId.CryoBay) ? 1f : 0f;
-                CryoBay.Tick(cryoSignal, dt, cryoHazard, overheating);
-            }
-            else
-            {
-                float oxygenProduction = LifeSupport.UngatedOutput * powerSatisfaction;
-                Oxygen = Clamp01(Oxygen + (oxygenProduction - _oxygenConsumptionPerSecond) * dt);
-                CryoBay.Tick(Oxygen, dt, cryoHazard, overheating);
-            }
+            // 7. Sleepers.
+            Cryo.Tick(Atmosphere.Breathable(CryoZone) ? 1f : 0f, dt, Fault.IsFaulted(CryoZone), Thermal.CryoOverheating);
         }
-
-        static float Clamp01(float v) => v < 0f ? 0f : (v > 1f ? 1f : v);
     }
 }

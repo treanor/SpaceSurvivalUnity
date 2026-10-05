@@ -66,13 +66,10 @@ namespace Ship
         /// through Submit -> OfferNext, so a fully-out-of-order campaign still resolves.
         void PrimeCurrentState()
         {
-            if (simHost != null)
+            if (simHost != null && simHost.Simulation != null)
             {
-                foreach (ShipSystemId id in System.Enum.GetValues(typeof(ShipSystemId)))
-                {
-                    var s = simHost.SystemFor(id);
-                    if (s != null) Submit(QuestEvent.SystemCondition(id, s.Condition));
-                }
+                foreach (var s in simHost.Simulation.Systems)
+                    Submit(QuestEvent.SystemCondition(s.Id, s.Condition));
                 Submit(QuestEvent.ZoneEntered(simHost.CurrentZone));
             }
             foreach (var kv in _heldItems)

@@ -5,7 +5,7 @@ namespace Ship
 {
     /// First-person interact. Raycasts for an IInteractable under the reticle and fires its verb,
     /// passing itself (the actor) so the target can read what the player carries. Holding while NOT
-    /// aimed at an interactable purges the current faulted zone (parked while the fault is disabled).
+    /// aimed at an interactable purges the current zone if it is faulted.
     public sealed class PlayerInteractor : MonoBehaviour, IInteractor
     {
         [SerializeField] Camera playerCamera;
@@ -39,11 +39,11 @@ namespace Ship
 
             Purging = false;
             bool held = action != null && action.IsPressed();
-            if (held && Current == null && host != null)
+            if (held && Current == null && host != null && host.Simulation != null)
             {
-                int before = host.Simulation != null ? host.Simulation.FaultedZoneCount : 0;
+                int before = host.Simulation.Fault.FaultedCount;
                 host.TryPurgeCurrentZone(Time.deltaTime);
-                Purging = before > 0 && !host.IsOverwhelmed;
+                Purging = before > 0 && !host.Exposure.IsOverwhelmed;
             }
         }
 

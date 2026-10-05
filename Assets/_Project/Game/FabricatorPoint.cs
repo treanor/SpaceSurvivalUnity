@@ -15,15 +15,10 @@ namespace Ship
         [SerializeField] ShipSystemId powerSystem = ShipSystemId.Reactor;
         [SerializeField, Range(0f, 1f)] float powerThreshold = 0.9f;
 
-        bool Powered
-        {
-            get
-            {
-                if (host == null) return false;
-                var s = host.SystemFor(powerSystem);
-                return s != null && s.Condition >= powerThreshold;
-            }
-        }
+        bool Powered =>
+            host != null && host.Simulation != null
+            && host.Simulation.Systems.TryGet(powerSystem, out var s)
+            && s.Condition >= powerThreshold;
 
         bool HasInputs(IInteractor actor)
             => recipe != null && recipe.input != null && actor != null && actor.Inventory != null

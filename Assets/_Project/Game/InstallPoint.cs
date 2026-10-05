@@ -35,11 +35,8 @@ namespace Ship
             if (_done || !HasItem(actor)) return;
             if (!actor.Inventory.Remove(requiredItem, 1)) return; // consume the part
             _done = true;
-            if (host != null)
-            {
-                var s = host.SystemFor(system);
-                if (s != null) s.Repair(9999f); // bring it fully online in the sim
-            }
+            if (host != null && host.Simulation != null && host.Simulation.Systems.TryGet(system, out var s))
+                s.Restore(); // bring it fully online in the sim
             if (installed != null) installed.Raise(system); // tell the AI / quests
         }
     }
