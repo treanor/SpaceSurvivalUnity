@@ -4,6 +4,7 @@ namespace Ship.Systems.Tests
     /// Defaults are balanced so a nominal ship is stable: reactor heat (0.01 x 100) equals its
     /// cooling share (0.02 x 100 x 0.5), and life support (0.2 split over 4 zones) out-produces
     /// per-zone consumption (0.02).
+    /// Model fields are instances, not factories: use one builder per Build() — two sims from the same builder share models.
     public sealed class SimBuilder
     {
         public static readonly ZoneId[] AllZones = { ZoneId.Reactor, ZoneId.LifeSupport, ZoneId.CryoBay, ZoneId.Corridor };

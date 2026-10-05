@@ -99,6 +99,7 @@ namespace Ship
 
         void Update()
         {
+            if (Simulation == null) { enabled = false; return; } // re-enabled after a failed Awake: stay off
             float dt = Time.deltaTime;
 
             if (autoSeedFault && !_seeded && Time.timeSinceLevelLoad >= spreadingFault.seedDelay)

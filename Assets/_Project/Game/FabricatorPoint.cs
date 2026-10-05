@@ -12,8 +12,8 @@ namespace Ship
     {
         [SerializeField] FabricationRecipe recipe;
         [SerializeField] ShipSimulationHost host;
-        [Tooltip("Steady draw on the grid. Keep 0 until ThermalModel has passive dissipation — any steady " +
-                 "extra load past the reactor's heat balance melts it down.")]
+        [Tooltip("Steady draw on the grid. Keep 0 until ThermalModel has passive dissipation — any extra demand " +
+                 "browns out cooling's share of the grid, and the reactor overheats to meltdown.")]
         [SerializeField, Min(0f)] float powerDemand = 0f;
         [SerializeField, Range(0f, 1f)] float powerThreshold = 0.75f;
 

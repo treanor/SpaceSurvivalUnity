@@ -57,8 +57,7 @@ namespace Ship.Systems
             {
                 if (!Fault.IsFaulted(zone)) continue;
                 var sysId = Map.SystemAt(zone);
-                if (sysId.HasValue && Systems.TryGet(sysId.Value, out var housed))
-                    housed.ApplyDamage(_systemFaultDecayPerSecond * dt);
+                if (sysId.HasValue) Systems[sysId.Value].ApplyDamage(_systemFaultDecayPerSecond * dt); // map naming an unregistered system is a wiring bug: fail loud
             }
 
             // 2. Entropy.
