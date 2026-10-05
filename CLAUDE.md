@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## The game
 
-**Working title: TBD.** A single-player **colony-ship systems-survival** game in **Unity 6 (6000.4.2f1)** / **URP 17.4**.
+**Working title: TBD.** A single-player **colony-ship systems-survival** game in **Unity 6 (6000.6.4f1)** / **URP 17.6**.
 
 **Premise:** You're an engineer woken mid-voyage to repair a failing generation ship. The catastrophe that crippled it also killed the command crew, so you inherit the captain's chair — and must keep the ship alive, contain a spreading fault, and deliver as many of the thousands sleeping in cryo as you can to the destination. *You won't save everyone; the game is how many.*
 
@@ -38,11 +38,13 @@ This project is intended to be driven through **MCP for Unity** (tools prefixed 
 - **Unity Input System** (`com.unity.inputsystem`) — use the new Input System, not legacy `Input`. Project actions: `Assets/InputSystem_Actions.inputactions`.
 - **Scalable Grid Prototype Materials** (`Assets/Scalable Grid Prototype Materials/`) — greybox grid materials so scale reads clearly.
 
-**Not yet imported:** the **Starter Assets** third-person controller (needed for the embodied player) — import it, or we write a minimal first/third-person controller for slice 1.
+**Starter Assets – FirstPerson** is imported (deprecated upstream; used only for the greybox player — to be replaced by our own walk + 0-g controller).
 
 ## Assembly definitions
 
 Game code lives under `Assets/_Project/<System>/`, **each system in its own asmdef**, root namespace TBD (placeholder `Ship.*` — e.g. `Ship.Systems`, `Ship.Player`). A new asmdef must explicitly reference what it uses (`Obvious.Soap`, `Unity.InputSystem`, sibling assemblies). Keep the dependency graph one-directional and honest. Vendored Soap carries its own asmdef.
+
+Current assemblies: Ship.Systems (engine-free sim), Ship.Game (MonoBehaviour seams, quests, interaction), each with an EditMode test asmdef.
 
 ## Coding guidelines
 
