@@ -2,51 +2,54 @@ using NUnit.Framework;
 
 namespace Ship.Systems.Tests
 {
-    public class CryoBayTests
+    public sealed class CryoBayTests
     {
+        static CryoBay Bay(int souls = 50, float unbreathable = 2f, float hazard = 1f, float overheat = 1f) =>
+            new CryoBay(souls, unbreathable, hazard, overheat);
+
         [Test]
-        public void OxygenAboveThreshold_NoLoss()
+        public void Breathable_air_loses_no_souls()
         {
-            var bay = new CryoBay(50, 0.3f, 2f);
-            for (int i = 0; i < 100; i++) bay.Tick(0.9f, 0.1f);
+            var bay = Bay();
+            for (int i = 0; i < 100; i++) bay.Tick(true, false, false, 0.1f);
             Assert.AreEqual(50, bay.SoulsRemaining);
             Assert.IsFalse(bay.AtRisk);
         }
 
         [Test]
-        public void OxygenBelowThreshold_LosesOverTime()
+        public void Unbreathable_air_loses_souls_over_time()
         {
-            var bay = new CryoBay(50, 0.3f, 2f);
-            for (int i = 0; i < 100; i++) bay.Tick(0.1f, 0.1f); // 10s under -> 5 souls
+            var bay = Bay();
+            for (int i = 0; i < 100; i++) bay.Tick(false, false, false, 0.1f); // 10s at 2s/soul
             Assert.AreEqual(5, bay.SoulsLost);
             Assert.IsTrue(bay.AtRisk);
         }
 
         [Test]
-        public void RecoveringOxygen_ResetsToleranceWindow()
+        public void Recovering_air_resets_the_tolerance_window()
         {
-            var bay = new CryoBay(50, 0.3f, 2f);
-            for (int i = 0; i < 15; i++) bay.Tick(0.1f, 0.1f); // 1.5s under, none lost
+            var bay = Bay();
+            for (int i = 0; i < 15; i++) bay.Tick(false, false, false, 0.1f); // 1.5s, none lost
             Assert.AreEqual(0, bay.SoulsLost);
-            bay.Tick(0.9f, 0.1f);                               // recover -> reset
-            for (int i = 0; i < 15; i++) bay.Tick(0.1f, 0.1f); // 1.5s again, still none
+            bay.Tick(true, false, false, 0.1f);                                // recover -> reset
+            for (int i = 0; i < 15; i++) bay.Tick(false, false, false, 0.1f); // 1.5s again
             Assert.AreEqual(0, bay.SoulsLost);
         }
 
         [Test]
-        public void SoulsClampAtZero()
+        public void Souls_clamp_at_zero()
         {
-            var bay = new CryoBay(3, 0.3f, 1f);
-            for (int i = 0; i < 1000; i++) bay.Tick(0f, 0.1f);
+            var bay = Bay(souls: 3, unbreathable: 1f);
+            for (int i = 0; i < 1000; i++) bay.Tick(false, true, true, 0.1f); // every cause at once
             Assert.AreEqual(0, bay.SoulsRemaining);
+            Assert.AreEqual(3, bay.SoulsLost);
         }
 
         [Test]
-        public void Overheating_loses_souls_independent_of_oxygen()
+        public void Overheating_loses_souls_with_breathable_air()
         {
-            var bay = new CryoBay(10, 0.3f, 2f, zoneHazardSecondsPerSoul: 1f, overheatSecondsPerSoul: 1f);
-            // oxygen healthy (1.0), but overheating -> souls still lost at 1/sec
-            bay.Tick(1f, 1f, zoneHazard: false, overheating: true);
+            var bay = Bay(souls: 10);
+            bay.Tick(true, false, true, 1f);
             Assert.AreEqual(9, bay.SoulsRemaining);
             Assert.IsTrue(bay.AtRisk);
         }
@@ -54,10 +57,18 @@ namespace Ship.Systems.Tests
         [Test]
         public void Not_overheating_preserves_souls()
         {
-            var bay = new CryoBay(10, 0.3f, 2f, overheatSecondsPerSoul: 1f);
-            bay.Tick(1f, 5f, zoneHazard: false, overheating: false);
+            var bay = Bay(souls: 10);
+            bay.Tick(true, false, false, 5f);
             Assert.AreEqual(10, bay.SoulsRemaining);
             Assert.IsFalse(bay.AtRisk);
+        }
+
+        [Test]
+        public void Causes_stack()
+        {
+            var bay = Bay(souls: 10, unbreathable: 1f, hazard: 1f, overheat: 1f);
+            bay.Tick(false, true, true, 1f); // one soul from each cause
+            Assert.AreEqual(3, bay.SoulsLost);
         }
     }
 }

@@ -80,7 +80,7 @@ namespace Ship.Systems
             Atmosphere.Tick(_lifeSupport.UngatedOutput * _lifeSupportPower.Satisfaction, dt);
 
             // 7. Sleepers.
-            Cryo.Tick(Atmosphere.Breathable(CryoZone) ? 1f : 0f, dt, Fault.IsFaulted(CryoZone), Thermal.CryoOverheating);
+            Cryo.Tick(Atmosphere.Breathable(CryoZone), Fault.IsFaulted(CryoZone), Thermal.CryoOverheating, dt);
         }
     }
 }

@@ -2,19 +2,19 @@ using NUnit.Framework;
 
 namespace Ship.Systems.Tests
 {
-    public class CryoBayHazardTests
+    public sealed class CryoBayHazardTests
     {
         [Test]
-        public void ZoneHazard_LosesSouls_EvenWithOxygenNominal()
+        public void Zone_hazard_loses_souls_even_with_breathable_air()
         {
-            var bay = new CryoBay(50, 0.3f, 2f, zoneHazardSecondsPerSoul: 1f);
-            for (int i = 0; i < 50; i++) bay.Tick(1f, 0.1f, zoneHazard: true); // 5s, O2 fine
-            Assert.AreEqual(5, bay.SoulsLost); // one per second of hazard
+            var bay = new CryoBay(50, 2f, 1f, 1f);
+            for (int i = 0; i < 50; i++) bay.Tick(true, true, false, 0.1f); // 5s of hazard
+            Assert.AreEqual(5, bay.SoulsLost);
             Assert.IsTrue(bay.AtRisk);
         }
 
         [Test]
-        public void ApplyDamage_LowersSystemCondition_ClampsAtZero()
+        public void ApplyDamage_lowers_system_condition_and_clamps_at_zero()
         {
             var s = new ShipSystem(ShipSystemId.Reactor, new ShipSystemConfig(100f, 0f, 0f, 0.5f));
             s.ApplyDamage(0.4f);

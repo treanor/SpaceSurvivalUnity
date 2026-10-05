@@ -16,7 +16,7 @@ namespace Ship.Systems.Tests
         public ReactorModel ReactorControl = new ReactorModel(0.1f, 0.95f, 10f);
         public ThermalModel Thermal = new ThermalModel(0.01f, 0.02f, 0.1f, 0.7f, 0.2f, 0.5f);
         public AtmosphereModel Atmosphere = new AtmosphereModel(AllZones, 1f, 1f, 0.02f, 0.02f, 0.4f, 0.6f, 0.02f, 0.5f, 1f);
-        public CryoBay Cryo = new CryoBay(50, 0.3f, 2f, 1f, 1f);
+        public CryoBay Cryo = new CryoBay(50, 2f, 1f, 1f);
         public ShipMap Map = ShipMap.Default();
         public SpreadingFault Fault = new SpreadingFault(2f, 3f);
 

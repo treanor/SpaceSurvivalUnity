@@ -13,5 +13,4 @@ MonoBehaviour:
   m_Name: CryoBayA
   m_EditorClassIdentifier: Ship.Game::Ship.CryoBayDefinition
   soulsTotal: 50
-  oxygenThreshold: 0.3
   secondsPerSoulLost: 2

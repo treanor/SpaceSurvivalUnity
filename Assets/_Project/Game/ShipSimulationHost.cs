@@ -61,7 +61,7 @@ namespace Ship
                 atmosphereDef.o2Threshold, atmosphereDef.co2ToxicThreshold,
                 atmosphereDef.reserveRefillRate, atmosphereDef.reserveFloodAmount,
                 atmosphereDef.startingReserve);
-            var cryo = new CryoBay(cryoBay.soulsTotal, cryoBay.oxygenThreshold, cryoBay.secondsPerSoulLost,
+            var cryo = new CryoBay(cryoBay.soulsTotal, cryoBay.secondsPerSoulLost,
                 spreadingFault.cryoZoneSoulHazardSecondsPerSoul, thermalDef.cryoOverheatSecondsPerSoul);
             var fault = new SpreadingFault(spreadingFault.spreadInterval, spreadingFault.purgeDuration);
 
