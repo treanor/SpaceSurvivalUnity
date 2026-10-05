@@ -1,6 +1,6 @@
 {
   "name": "Ship.Game",
   "rootNamespace": "Ship",
-  "references": ["Ship.Systems", "Ship.AI", "Obvious.Soap", "Unity.InputSystem"],
+  "references": ["Ship.Systems", "Obvious.Soap", "Unity.InputSystem"],
   "autoReferenced": true
 }
