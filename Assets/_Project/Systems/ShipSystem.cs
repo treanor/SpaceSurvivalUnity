@@ -23,6 +23,9 @@ namespace Ship.Systems
         public void Decay(float dt) => Condition = Clamp01(Condition - Config.DecayPerSecond * dt);
         public void Repair(float dt) { if (Disabled) return; Condition = Clamp01(Condition + Config.RepairPerSecond * dt); }
 
+        /// Bring the system fully online at once (e.g. a part was installed). No-op if Disabled.
+        public void Restore() { if (Disabled) return; Condition = 1f; }
+
         /// Permanently destroy this system (e.g. reactor meltdown). Pins Condition to 0
         /// and makes Repair a no-op — unlike Trip(), this cannot be repaired back.
         public void Disable() { Disabled = true; Condition = 0f; }

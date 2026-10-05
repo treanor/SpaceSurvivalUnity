@@ -54,5 +54,23 @@ namespace Ship.Systems.Tests
             Assert.AreEqual(0f, s.Condition, 1e-4); // repair is a no-op
             Assert.IsFalse(s.IsOnline);
         }
+
+        [Test]
+        public void Restore_brings_condition_to_full()
+        {
+            var s = new ShipSystem(ShipSystemId.Reactor, Cfg, 0.2f);
+            s.Restore();
+            Assert.AreEqual(1f, s.Condition, 1e-6);
+        }
+
+        [Test]
+        public void Restore_is_noop_when_disabled()
+        {
+            var s = new ShipSystem(ShipSystemId.Reactor, Cfg);
+            s.Disable();
+            s.Restore();
+            Assert.AreEqual(0f, s.Condition, 1e-6);
+            Assert.IsFalse(s.IsOnline);
+        }
     }
 }
