@@ -1,3 +1,11 @@
+## [3.8.3] - 2026-09-12
+- Fixed compile error in Unity 6000.6 due to serialized dictionaries
+- Added Ai Skills
+
+## [3.8.2] - 2026-07-03
+- Fixed deprecated API for SceneHandle in Unity 6000.5
+- Fixed warnings due to serialization hierarchy in Unity 6000.5
+
 ## [3.8.1] - 2026-05-31
 - Fixed Null Ref happening occasionally when Finding Soap SO
 - Fixed indexer in ScriptableList not issuing events

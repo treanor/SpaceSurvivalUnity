@@ -70,7 +70,13 @@ namespace Obvious.Soap
         protected T _runtimeValue;
 
         private readonly List<Object> _listenersObjects = new List<Object>();
+        
+#if UNITY_6000_5_OR_NEWER
+        private SceneHandle _activeSceneHandle;
+#else
         private Int32 _activeSceneHandle;
+#endif
+        
 #if ODIN_INSPECTOR
         [HideInEditorMode]
         [ShowInInspector,EnableGUI]
@@ -217,7 +223,7 @@ namespace Obvious.Soap
             if (_resetOn != ResetTiming.OnSceneUnload)
                 return;
             
-            if (_activeSceneHandle == 0 || _activeSceneHandle == scene.handle)
+            if (IsSceneHandleNull() || _activeSceneHandle == scene.handle)
             { 
                 if (_saved)
                     Load();
@@ -330,5 +336,14 @@ namespace Obvious.Soap
         public IReadOnlyList<Object> EditorListeners => _listenersObjects.AsReadOnly();
 
         public static implicit operator T(ScriptableVariable<T> variable) => variable.Value;
+        
+        private bool IsSceneHandleNull()
+        {
+#if UNITY_6000_5_OR_NEWER
+            return _activeSceneHandle == SceneHandle.None;
+#else
+            return _activeSceneHandle == 0;
+#endif
+        }
     }
 }

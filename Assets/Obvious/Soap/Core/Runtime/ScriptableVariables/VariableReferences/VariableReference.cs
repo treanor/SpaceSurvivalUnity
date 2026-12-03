@@ -5,6 +5,7 @@ using UnityEngine;
 namespace Obvious.Soap
 {
     //Unity cannot serialize generic types, so we need to create a non-generic base class
+    [Serializable]
     public abstract class VariableReferenceBase { }
     
     [Serializable]

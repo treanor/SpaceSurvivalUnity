@@ -8,7 +8,10 @@ namespace Obvious.Soap
 {
     public abstract class ScriptableDictionary<T, V> : ScriptableDictionaryBase, IDictionary<T, V>
     {
+        // prevent compile error in Unity 6000.6 or newer
+#pragma warning disable 
         [SerializeField] protected Dictionary<T, V> _dictionary = new Dictionary<T, V>();
+#pragma warning restore
         
         public override int Count => _dictionary.Count;
         public bool IsReadOnly => false;

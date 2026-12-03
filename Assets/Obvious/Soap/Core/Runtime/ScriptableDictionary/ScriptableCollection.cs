@@ -20,7 +20,11 @@ namespace Obvious.Soap
         public abstract int Count { get; }
         public abstract bool CanBeSerialized();
         private ResetTiming _lastResetTiming;
+#if UNITY_6000_5_OR_NEWER
+        private SceneHandle _activeSceneHandle;
+#else
         private Int32 _activeSceneHandle;
+#endif
 
         protected virtual void Awake()
         {
@@ -66,7 +70,7 @@ namespace Obvious.Soap
         {
             if (_resetOn != ResetTiming.OnSceneUnload)
                 return;
-            if (_activeSceneHandle == 0 || _activeSceneHandle == scene.handle)
+            if (IsSceneHandleNull() || _activeSceneHandle == scene.handle)
             { 
                 Clear();
             }
@@ -105,5 +109,14 @@ namespace Obvious.Soap
             }
         }
 #endif
+
+        private bool IsSceneHandleNull()
+        {
+#if UNITY_6000_5_OR_NEWER
+            return _activeSceneHandle == SceneHandle.None;
+#else
+            return _activeSceneHandle == 0;
+#endif
+        }
     }
 }
