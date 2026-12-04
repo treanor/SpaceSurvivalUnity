@@ -41,10 +41,10 @@ namespace Ship.Player
                 hint = "HOLDING   [WASD] crawl   hold [Space] to charge a push, release to launch";
             else if (_controller.SurfaceInReach)
                 hint = "hold [Shift] to grab";
-            if (hint != null) GUI.Label(new Rect(cx - 320f, cy + 18f, 640f, 24f), hint, centred);
+            if (hint != null) GUI.Label(new Rect(cx - 320f, cy + 52f, 640f, 24f), hint, centred); // below the interaction prompt
 
             if (_controller.State == ZeroGState.Gripping && _controller.PushCharge01 > 0f)
-                Bar(new Rect(cx - 80f, cy + 46f, 160f, 10f), _controller.PushCharge01, Color.white);
+                Bar(new Rect(cx - 80f, cy + 80f, 160f, 10f), _controller.PushCharge01, Color.white);
 
             if (!_suit.InAir && o2 < 0.25f)
                 GUI.Label(new Rect(cx - 200f, cy - 90f, 400f, 28f), "<color=#FF4030><b>LOW OXYGEN</b></color>", centred);

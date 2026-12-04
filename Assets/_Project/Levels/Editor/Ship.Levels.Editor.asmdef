@@ -1,0 +1,7 @@
+{
+  "name": "Ship.Levels.Editor",
+  "rootNamespace": "Ship.Levels.EditorTools",
+  "references": ["Ship.Systems", "Ship.Game", "Ship.Player", "Ship.Player.Editor", "Obvious.Soap", "Unity.InputSystem"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
