@@ -1,0 +1,7 @@
+{
+  "name": "Ship.Player.Editor",
+  "rootNamespace": "Ship.Player.EditorTools",
+  "references": ["Ship.Player", "Unity.InputSystem"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

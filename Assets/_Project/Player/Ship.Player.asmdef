@@ -1,0 +1,6 @@
+{
+  "name": "Ship.Player",
+  "rootNamespace": "Ship.Player",
+  "references": ["Ship.Systems", "Unity.InputSystem"],
+  "autoReferenced": true
+}
