@@ -15,15 +15,15 @@ MonoBehaviour:
   questID: salvage_cell
   questName: Salvage a Power Cell
   questDescription: Salvage a Power Cell
-  offerLine: You're awake. I'm what's left of this ship's mind, and I have no hands. Only this bay still holds air, and it's thinning. There's a power cell in the cargo hold, straight down the corridor. Your suit carries half a minute of air. Come back here to breathe.
+  offerLine: 'You''re awake. I''m what''s left of this ship''s mind, and I have no hands. Only this bay still holds air, and it''s thinning. There''s a power cell in the midships hold: out to the keel, turn forward, first door on the right. Your suit carries half a minute of air. Come back here to breathe.'
   objectives:
-  - rid: 3174284676686938212
+  - rid: 3174284676686938277
   references:
     version: 2
     RefIds:
-    - rid: 3174284676686938212
+    - rid: 3174284676686938277
       type: {class: SalvageObjective, ns: Ship, asm: Ship.Game}
       data:
-        description: Take the power cell from the cargo hold
+        description: Take the power cell from the midships hold
         item: {fileID: 11400000, guid: f0d8bdf640da02b479ec2f3f5a640a66, type: 2}
         count: 1

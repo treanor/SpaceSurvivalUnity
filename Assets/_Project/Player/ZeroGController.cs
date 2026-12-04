@@ -62,6 +62,8 @@ namespace Ship.Player
         public bool IsThrusting { get; private set; }
         public float PushCharge01 => Mathf.Clamp01(_chargeSeconds / fullChargeSeconds);
         public float Speed => _body != null ? _body.linearVelocity.magnitude : 0f;
+        /// Multiplies thruster and push-off speed. 1 in play; survey mode raises it.
+        public float SpeedScale { get; set; } = 1f;
 
         Rigidbody _body;
         SphereCollider _collider;
@@ -209,7 +211,7 @@ namespace Ship.Player
         void PushOff(Vector3 normal)
         {
             float speed = ZeroGMotion.PushSpeed(_chargeSeconds, minPushSpeed, maxPushSpeed, fullChargeSeconds);
-            _body.linearVelocity = ZeroGMotion.PushDirection(ViewForward, normal) * speed;
+            _body.linearVelocity = ZeroGMotion.PushDirection(ViewForward, normal) * (speed * SpeedScale);
             Release();
             _needFreshGrab = true;
         }
@@ -223,7 +225,7 @@ namespace Ship.Player
                 float burn = Thruster.Burn(Time.fixedDeltaTime);
                 if (burn > 0f)
                 {
-                    v = ZeroGMotion.Thrust(v, wish, thrusterAccel, thrusterMaxSpeed, burn);
+                    v = ZeroGMotion.Thrust(v, wish, thrusterAccel * SpeedScale, thrusterMaxSpeed * SpeedScale, burn);
                     IsThrusting = true;
                 }
             }

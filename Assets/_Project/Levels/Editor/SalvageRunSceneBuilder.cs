@@ -2,14 +2,17 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Ship.Player;
 using Ship.Player.EditorTools;
 using Ship.Systems;
 
 namespace Ship.Levels.EditorTools
 {
-    /// Builds the Salvage Run scene: the scavenge -> fabricate -> install loop in zero-g, on the suit's
-    /// air clock, inside one section of the ship. Only the cryo bay holds air at the start; restoring
-    /// the reactor and then life support brings air (and light) back compartment by compartment.
+    /// Builds the playable level: the whole ship in greybox, hull and interior, with one working section
+    /// (midships) that carries the scavenge -> fabricate -> install loop on the suit's air clock. There,
+    /// only the revival bay holds air at the start; restoring the auxiliary reactor and then life support
+    /// brings air (and light) back compartment by compartment. Everything else is airless layout to
+    /// explore and iterate on (F1 in play: survey mode).
     /// This builder is the source of truth for the scene AND its quest assets: re-running overwrites both.
     public static class SalvageRunSceneBuilder
     {
@@ -24,6 +27,8 @@ namespace Ship.Levels.EditorTools
         const float ReactorStartCondition = 0.175f;
         const float LifeSupportStartCondition = 0.5f;
         const int Souls = 50;
+        public static string BuildStamp = "";
+        const float Deck = -3f; // height of the main deck's floor, the same the whole length of the ship
         const float SecondsPerSoulLost = 6f;
         // Looser breathability limits than the shared asset, so a zone the ship starts feeding becomes
         // breathable in about twenty seconds instead of thirty (and the cryo bay lasts about five minutes).
@@ -72,20 +77,21 @@ namespace Ship.Levels.EditorTools
             {
                 QuestAsset("Q_Salvage1_Cell", "salvage_cell", "Salvage a Power Cell",
                     "You're awake. I'm what's left of this ship's mind, and I have no hands. Only this bay still holds " +
-                    "air, and it's thinning. There's a power cell in the cargo hold, straight down the corridor. " +
+                    "air, and it's thinning. There's a power cell in the midships hold: out to the keel, turn forward, first door on the right. " +
                     "Your suit carries half a minute of air. Come back here to breathe.",
-                    new SalvageObjective(powerCell, 1, "Take the power cell from the cargo hold")),
+                    new SalvageObjective(powerCell, 1, "Take the power cell from the midships hold")),
                 QuestAsset("Q_Salvage2_Reactor", "salvage_reactor", "Restart the Reactor",
-                    "Good. The reactor room is off the corridor between here and the hold, port side. " +
+                    "Good. The auxiliary reactor is back aft, across the keel from the bay you woke in, port side. " +
                     "Fit the cell before the sleepers' air goes bad.",
                     new RestoreObjective(ShipSystemId.Reactor, 0.9f, "Install the power cell in the reactor")),
                 QuestAsset("Q_Salvage3_Filter", "salvage_filter", "Fabricate an Air Filter",
                     "Power is back. I'm pushing air into the forward compartments; give it twenty seconds. Life support " +
-                    "needs a filter before I can reach the rest. The workshop is past the hold, starboard side. It " +
-                    "wants two pieces of scrap: one down the lift shaft, one in the breached compartment. Mind the hole.",
+                    "needs a filter before I can reach the rest. The workshop is down the cross passage just aft of the hold, " +
+                    "starboard side. It wants two pieces of scrap: one down the lift shaft across the keel from the hold, " +
+                    "one in the breached compartment at the end of that passage. Mind the hole.",
                     new SalvageObjective(airFilter, 1, "Fabricate an air filter (needs 2 scrap)")),
                 QuestAsset("Q_Salvage4_LifeSupport", "salvage_life_support", "Restore Life Support",
-                    "That will do. Life support is at the far end of the corridor. Fit the filter.",
+                    "That will do. Backup life support is across the keel from the hold, port side. Fit the filter.",
                     new RestoreObjective(ShipSystemId.LifeSupport, 0.9f, "Install the filter in life support")),
             };
             AssetDatabase.SaveAssets();
@@ -101,125 +107,679 @@ namespace Ship.Levels.EditorTools
 
             Set(systems.AddComponent<ShipStatusHud>(), ("host", host));
 
-            // --- The level: one section of the ship. A spine corridor runs forward (+z) from the cryo bay
-            //     through the cargo hold to life support; the reactor, workshop and a breached compartment
-            //     open off it, and a dead lift shaft drops to a lower bay. ---
-            _world = new GameObject("Ship").transform;
+            // --- The ship, bow toward +z, port toward -x, deck "down" toward -y. The interior is fitted to the
+            //     hull (ShipHull): one main deck at y = Deck, built to be walked under gravity, with a keel
+            //     corridor as the spine and nothing in its way. Every compartment opens off the keel or off a
+            //     cross passage that runs from the keel to the hull; compartments fill each section out to
+            //     the hull's inner face. The midbody is twelve bays, one per hull frame. Under the deck a
+            //     service trunk follows the keel, with crawlways out to wing crawlways along each flank.
+            //     Only midships (bays 5 and 6) is wired to the sim; the rest is airless greybox. ---
             _host = host;
-            var hull = Greybox.Mat("Dark_Gray_Prototype");
-            var door = new Vector2(3f, 3f);
+            _rooms.Clear();
+            _hullOpenings.Clear();
+            _airlocks = 0;
+            _world = new GameObject("Ship").transform;
+            Greybox.Mark(_world, GreyboxKind.Compartment, "the whole ship");
+            Material hull = Greybox.Mat("Dark_Gray_Prototype"), pale = Greybox.Mat("Light_Gray_Prototype"),
+                red = Greybox.Mat("Red_Prototype"), blue = Greybox.Mat("Blue_Prototype"), violet = Greybox.Mat("Violet_Prototype"),
+                green = Greybox.Mat("Green_Prototype"), orange = Greybox.Mat("Orange_Prototype"), grey = Greybox.Mat("Gray_Prototype"),
+                yellow = Greybox.Mat("Yellow_Prototype"), white = Greybox.Mat("White_Prototype");
+            _passageMat = hull; _airlockMat = orange;
+            const float D = Deck, P = -1f, S = 1f;
 
-            Section("Cryo bay", new Vector3(0f, 0f, 0f), new Vector3(10f, 6f, 10f), Greybox.Mat("Light_Gray_Prototype"),
-                ZoneId.CryoBay, "CRYO", new[] { Vector3.zero }, 8f,
-                new Opening(Face.PosZ));
+            // 1 DRIVE (the engine block)
+            Section("1 Drive");
+            var driveHall = Span("Drive hall", -36, 36, D, 29, -391, -335, hull, "DRIVE HALL");
+            var pumps = Side("Propellant pumps", P, 37, 50, D, 5, -391, -335, orange, "PROPELLANT PUMPS");
+            var injectors = Side("Injector bay", S, 37, 50, D, 5, -391, -363, orange, "INJECTOR BAY");
+            var driveControl = Side("Drive control", S, 37, 50, D, 3, -362, -335, white, "DRIVE CONTROL");
+            var keelD = Span("Keel D", -3, 3, D, 3, -334, -312, hull, "KEEL · DRIVE");
+            var fuelFeed = Side("Fuel feed", P, 4, 50, D, 5, -334, -323, orange, "FUEL FEED");
+            var driveStores = Side("Drive stores", S, 4, 50, D, 3, -334, -323, grey, "DRIVE STORES");
+            Connect(driveHall, pumps, 4f, 4f); Connect(driveHall, injectors); Connect(driveHall, driveControl);
+            Connect(driveHall, keelD, 5f, 5f); Connect(keelD, fuelFeed); Connect(keelD, driveStores);
 
-            Section("Spine fore", new Vector3(0f, 0f, 14f), new Vector3(4f, 4f, 16f), hull,
-                ZoneId.Reactor, null, new[] { new Vector3(0f, 1.5f, -4f), new Vector3(0f, 1.5f, 4f) }, 4f,
-                new Opening(Face.NegZ), new Opening(Face.PosZ), new Opening(Face.NegX));
+            // 2 ENGINEERING (the waist, where the radiators are)
+            Section("2 Engineering");
+            var keelE2 = Span("Keel E2", -3, 3, D, 3, -311, -267, hull, "KEEL · REACTOR");
+            var keelE1 = Span("Keel E1", -3, 3, D, 3, -266, -208, hull, "KEEL · ENGINEERING");
+            var trunkE = Span("Service trunk E", -2, 2, TrunkLow, TrunkHigh, -311, -208, hull, "SERVICE TRUNK");
+            var mainReactor = Side("Main reactor", P, 4, 34, D, 20, -309, -277, red, "MAIN REACTOR · COLD");
+            var reactorControl = Side("Reactor control", S, 4, 18, D, 3, -309, -294, white, "REACTOR CONTROL");
+            var engWorkshop = Side("Engineering workshop", S, 4, 18, D, 3, -293, -277, blue, "ENGINEERING WORKSHOP");
+            var coolant = Side("Coolant plant", S, 19, 34, D, 9, -309, -277, blue, "COOLANT PLANT");
+            var passES = Passage("Passage E starboard", keelE2, S, -276, 34, true, "RADIATOR ACCESS");
+            Passage("Passage E port", keelE2, P, -276, 34, true, "RADIATOR ACCESS");
+            var gravityPlant = Side("Gravity plant", P, 4, 34, D, 13, -271, -245, violet, "GRAVITY PLANT · OFFLINE");
+            var switchroom = Side("Main switchroom", P, 4, 34, D, 3, -244, -223, yellow, "MAIN SWITCHROOM");
+            var radiatorPumps = Side("Radiator pumps", S, 4, 34, D, 9, -271, -248, blue, "RADIATOR PUMPS");
+            var engStores = Side("Engineering stores", S, 4, 34, D, 3, -247, -223, grey, "ENGINEERING STORES");
+            Connect(keelD, keelE2, 5f, 5f); Connect(keelE2, keelE1, 5f, 5f);
+            Connect(keelE2, mainReactor, 4f, 4f); Connect(keelE2, reactorControl); Connect(keelE2, engWorkshop); Connect(passES, coolant);
+            Connect(keelE1, gravityPlant, 4f, 4f); Connect(keelE1, switchroom); Connect(keelE1, radiatorPumps); Connect(keelE1, engStores);
+            Connect(keelE2, trunkE, 1.5f, 1.5f); Connect(keelE1, trunkE, 1.5f, 1.5f);
 
-            var reactor = Section("Reactor room", new Vector3(-8f, 0f, 14f), new Vector3(10f, 6f, 10f), Greybox.Mat("Red_Prototype"),
-                ZoneId.Reactor, "REACTOR", new[] { Vector3.zero }, 8f,
-                new Opening(Face.PosX));
+            // The midbody's spine: twelve keel bays, the service trunk under them, and a wing crawlway
+            // along each flank.
+            Section("3 Midbody keel and crawlways");
+            _trunk = Span("Service trunk M", -2, 2, TrunkLow, TrunkHigh, BayAft(0), BayFore(11), hull, "SERVICE TRUNK");
+            _wingPort = Side("Wing crawlway port", P, 59.5f, 62, TrunkLow, TrunkHigh, BayAft(0), BayFore(11), hull, "WING CRAWLWAY");
+            _wingStarboard = Side("Wing crawlway starboard", S, 59.5f, 62, TrunkLow, TrunkHigh, BayAft(0), BayFore(11), hull, "WING CRAWLWAY");
+            Connect(trunkE, _trunk, 2f, 2f);
+            string[] keelNames = { "CRYO D", "HOLDS", "HOLDS", "CRYO C", "COLONY STORES", "MIDSHIPS", "MIDSHIPS", "CRYO A", "HYDROPONICS", "HYDROPONICS", "LIFE SUPPORT", "WATER" };
+            var keel = new RoomSpec[12];
+            for (int k = 0; k < 12; k++)
+            {
+                keel[k] = Span("Keel M" + k, -3, 3, D, 3, BayAft(k), BayFore(k), hull, "KEEL · " + keelNames[k],
+                    k == 5 ? ZoneId.Reactor : k == 6 ? ZoneId.Corridor : (ZoneId?)null);
+                Connect(k == 0 ? keelE1 : keel[k - 1], keel[k], 5f, 5f);
+                if (k % 2 == 0 || k == 5) Connect(keel[k], _trunk, 1.5f, 1.5f); // access hatch in the deck
+            }
+            var banks = new List<RoomSpec>();
+            var wards = new List<RoomSpec>();
 
-            var hold = Section("Cargo hold", new Vector3(0f, 0f, 35f), new Vector3(24f, 16f, 24f), hull,
-                ZoneId.Corridor, "CARGO HOLD", new[] { new Vector3(-6f, 5f, 0f), new Vector3(6f, 5f, 0f) }, 45f,
-                new Opening(Face.NegZ), new Opening(Face.PosZ));
+            // 4 AFT MIDBODY: one cryo bank, the colony's holds, another bank, the colony's stores. The four
+            //   banks are spread along the ship on alternate sides so no one hit takes all the sleepers.
+            //   People thaw in place and recover in the ward next door: 4 wards x 20 beds.
+            Section("4 Aft midbody");
+            CryoSite("D", keel[0], P, banks, wards, pale, white);
+            var pass0 = MidPassage("Passage 0 starboard", keel[0], S, 0, true, "AIRLOCK ACCESS");
+            var cargoControl = Side("Cargo control", S, 4, 20, D, 3, BayAft(0) + 5f, BayFore(0), blue, "CARGO CONTROL");
+            var fabrication = Side("Colony fabrication", S, 21, 62, D, 9, BayAft(0) + 5f, BayFore(0), blue, "COLONY FABRICATION");
+            Connect(keel[0], cargoControl); Connect(pass0, fabrication, 4f, 4f);
+            var hold1 = Side("Cargo hold 1", P, 4, 62, D, 21, BayAft(1), BayFore(2), hull, "CARGO HOLD 1 · COLONY STORES");
+            var hold2 = Side("Cargo hold 2", S, 4, 62, D, 21, BayAft(1), BayFore(2), hull, "CARGO HOLD 2 · COLONY STORES");
+            Connect(keel[1], hold1, 5f, 5f); Connect(keel[2], hold1, 5f, 5f); Connect(keel[1], hold2, 5f, 5f); Connect(keel[2], hold2, 5f, 5f);
+            HullDoor(hold1, -170f, -141f, -1f, 15f); // the outer cargo door, open to space
+            var vehicleBay = Side("Vehicle bay", P, 4, 62, D, 13, BayAft(3), BayFore(3), grey, "COLONY VEHICLES");
+            Connect(keel[3], vehicleBay, 5f, 5f);
+            CryoSite("C", keel[3], S, banks, wards, pale, white);
+            var pass4 = MidPassage("Passage 4 port", keel[4], P, 4, true, "AIRLOCK ACCESS");
+            var seedVault = Side("Seed vault", P, 4, 30, D, 3, BayAft(4) + 5f, BayFore(4), green, "SEED VAULT");
+            var colonyStores = Side("Colony stores", P, 31, 62, D, 9, BayAft(4) + 5f, BayFore(4), grey, "COLONY STORES");
+            var cryoPlant = Side("Cryo coolant plant", S, 4, 62, D, 9, BayAft(4), BayFore(4), blue, "CRYO COOLANT PLANT");
+            Connect(keel[4], seedVault); Connect(pass4, colonyStores, 4f, 4f); Connect(keel[4], cryoPlant, 4f, 4f);
 
-            Section("Spine aft", new Vector3(0f, 0f, 56f), new Vector3(4f, 4f, 16f), hull,
-                ZoneId.Corridor, null, new[] { new Vector3(0f, 1.5f, -4f), new Vector3(0f, 1.5f, 4f) }, 4f,
-                new Opening(Face.NegZ), new Opening(Face.PosZ), new Opening(Face.PosX), new Opening(Face.NegX), new Opening(Face.NegY));
+            // 5 MIDSHIPS: where you wake, and the one section that works. Its reactor and life support are
+            //   the local backups; the main plants are aft and forward. The revival bay here is the small
+            //   emergency one, for waking a few crew mid-voyage; it is why you woke here and not in a ward.
+            Section("5 Midships");
+            float a5 = BayAft(5), f5 = BayFore(5), a6 = BayAft(6), f6 = BayFore(6);
+            var pass5S = MidPassage("Passage 5 starboard", keel[5], S, 5, true, "AIRLOCK ACCESS");
+            var pass5P = MidPassage("Passage 5 port", keel[5], P, 5, false, null);
+            var revival = Side("Revival bay", S, 4, 18, D, 3, f5 - 15f, f5, pale, "EMERGENCY REVIVAL", ZoneId.CryoBay);
+            var revivalMed = Side("Revival med bay", S, 19, 33, D, 3, f5 - 15f, f5, white, "EMERGENCY MED BAY", ZoneId.CryoBay);
+            var cryoMonitor = Side("Cryo monitoring", S, 4, 33, D, 3, a5 + 5f, f5 - 16f, pale, "CRYO MONITORING");
+            var evaPrep = Side("EVA prep", S, 34, 62, D, 3, a5 + 5f, f5, orange, "EVA PREP + SUIT STORES");
+            var auxReactor = Side("Aux reactor", P, 4, 18, D, 3, f5 - 15f, f5, red, "AUX REACTOR", ZoneId.Reactor);
+            var midSwitchroom = Side("Midships switchroom", P, 4, 18, D, 3, a5 + 5f, f5 - 16f, yellow, "MIDSHIPS SWITCHROOM");
+            var batteryHall = Side("Battery hall", P, 19, 62, D, 9, a5 + 5f, f5, yellow, "BATTERY HALL");
+            Connect(keel[5], revival); Connect(revival, revivalMed); Connect(keel[5], cryoMonitor); Connect(pass5S, evaPrep, 4f, 3f);
+            Connect(keel[5], auxReactor); Connect(keel[5], midSwitchroom); Connect(pass5P, batteryHall, 4f, 4f);
 
-            var workshop = Section("Workshop", new Vector3(8f, 0f, 56f), new Vector3(10f, 6f, 10f), Greybox.Mat("Blue_Prototype"),
-                ZoneId.Corridor, "WORKSHOP", new[] { Vector3.zero }, 8f,
-                new Opening(Face.NegX));
+            var pass6S = MidPassage("Passage 6 starboard", keel[6], S, 6, false, null, ZoneId.Corridor);
+            var pass6P = MidPassage("Passage 6 port", keel[6], P, 6, true, "AIRLOCK ACCESS");
+            var hold = Side("Midships hold", S, 4, 30, D, 13, a6 + 5f, f6, hull, "MIDSHIPS HOLD", ZoneId.Corridor);
+            var workshop = Side("Workshop", S, 31, 45, D, 3, a6 + 5f, a6 + 19f, blue, "WORKSHOP", ZoneId.Corridor);
+            var breach = Side("Breached compartment", S, 46, 62, D, 3, a6 + 5f, a6 + 19f, violet, "BREACH").Breach();
+            var partsStore = Side("Parts store", S, 31, 62, D, 3, a6 + 20f, f6, grey, "PARTS STORE", ZoneId.Corridor);
+            var lifeSupport = Side("Backup life support", P, 4, 18, D, 3, a6 + 5f, a6 + 19f, green, "BACKUP LIFE SUPPORT", ZoneId.LifeSupport);
+            var filterStore = Side("Filter store", P, 9, 18, D, 3, a6 + 20f, f6, grey, "FILTER STORE", ZoneId.LifeSupport);
+            var shaftM = Span("Lift shaft M", -8, -4, -24, 1, a6 + 20f, a6 + 24f, hull, "LIFT", ZoneId.LifeSupport);
+            var liftMachinery = Side("Lift machinery", P, 4, 8, D, 1, a6 + 25f, f6, grey, "LIFT MACHINERY");
+            var lowerBay = Span("Lower bay", -14, -2, -31, -25, a6 + 16f, a6 + 28f, hull, "LOWER BAY", ZoneId.LifeSupport);
+            var atmosphereTanks = Side("Atmosphere tanks", P, 19, 62, D, 9, a6 + 5f, f6, green, "ATMOSPHERE TANKS");
+            Connect(keel[6], hold); Connect(pass6S, workshop); Connect(pass6S, breach); Connect(workshop, partsStore);
+            Connect(keel[6], lifeSupport); Connect(lifeSupport, filterStore); Connect(keel[6], shaftM); Connect(shaftM, lowerBay);
+            Connect(keel[6], liftMachinery, 2f, 3f); Connect(pass6P, atmosphereTanks, 4f, 4f);
+            HullDoor(breach, a6 + 7.5f, a6 + 16.5f, -2.5f, 2.5f); // the hole
 
-            // Breached: its outer wall is mostly gone, it never holds air, and the only light is from outside.
-            var breach = Section("Breached compartment", new Vector3(-8f, 0f, 56f), new Vector3(10f, 6f, 10f), Greybox.Mat("Violet_Prototype"),
-                null, "BREACH", new Vector3[0], 0f,
-                new Opening(Face.PosX), new Opening(Face.NegX, 9f, 5f));
-            Greybox.Lamp(breach, new Vector3(-16f, 6f, 3f), 40f, 220f, new Color(1f, 0.97f, 0.9f)).name = "Sunlight";
+            // 6 FORWARD MIDBODY: a cryo bank, water, the gardens, the main air plant, the last bank
+            Section("6 Forward midbody");
+            CryoSite("A", keel[7], P, banks, wards, pale, white);
+            var waterStores = Side("Water stores", S, 4, 62, D, 13, BayAft(7), BayFore(7), blue, "WATER STORES");
+            var hydro1 = Side("Hydroponics 1", P, 4, 62, D, 9, BayAft(8), BayFore(9), green, "HYDROPONICS 1");
+            var hydro2 = Side("Hydroponics 2", S, 4, 62, D, 9, BayAft(8), BayFore(9), green, "HYDROPONICS 2");
+            var mainLifeSupport = Side("Main life support", P, 4, 62, D, 9, BayAft(10), BayFore(10), green, "MAIN LIFE SUPPORT · OFFLINE");
+            CryoSite("B", keel[10], S, banks, wards, pale, white);
+            MidPassage("Passage 11 port", keel[11], P, 11, true, "AIRLOCK ACCESS");
+            MidPassage("Passage 11 starboard", keel[11], S, 11, true, "AIRLOCK ACCESS");
+            var water = Side("Water reclamation", P, 4, 62, D, 5, BayAft(11) + 5f, BayFore(11), blue, "WATER RECLAMATION");
+            var recycling = Side("Recycling plant", S, 4, 62, D, 5, BayAft(11) + 5f, BayFore(11), grey, "RECYCLING PLANT");
+            Connect(keel[7], waterStores, 4f, 4f);
+            Connect(keel[8], hydro1, 4f, 4f); Connect(keel[9], hydro1, 4f, 4f); Connect(keel[8], hydro2, 4f, 4f); Connect(keel[9], hydro2, 4f, 4f);
+            Connect(keel[10], mainLifeSupport, 4f, 4f); Connect(keel[11], water, 4f, 4f); Connect(keel[11], recycling, 4f, 4f);
 
-            Section("Lift shaft", new Vector3(0f, -13f, 56f), new Vector3(4f, 20f, 4f), hull,
-                ZoneId.LifeSupport, null, new[] { new Vector3(1.5f, 5f, 0f), new Vector3(1.5f, -5f, 0f) }, 4f,
-                new Opening(Face.PosY), new Opening(Face.NegY));
+            // 7 HABITAT (the neck)
+            Section("7 Habitat");
+            var keelQ1 = Span("Keel Q1", -3, 3, D, 3, 212, 256, hull, "KEEL · HABITAT");
+            var keelQ2 = Span("Keel Q2", -3, 3, D, 3, 257, 293, hull, "KEEL · CREW");
+            var trunkQ = Span("Service trunk Q", -2, 2, TrunkLow, TrunkHigh, 212, 293, hull, "SERVICE TRUNK");
+            var mess = Side("Mess", P, 4, 32, D, 5, 227, 256, orange, "MESS + COMMONS");
+            var medical = Side("Medical bay", S, 4, 32, D, 3, 227, 256, white, "MEDICAL");
+            var passQP = Passage("Passage Q port", keelQ2, P, 257, 32, false, "CREW QUARTERS");
+            var passQS = Passage("Passage Q starboard", keelQ2, S, 257, 32, false, "LABS");
+            var quarters = Span("Quarters corridor", -20, -16, D, 1, 262, 291, hull, null);
+            var lab1 = Side("Lab 1", S, 4, 17, D, 3, 262, 276, violet, "LAB 1");
+            var stores = Side("Stores", S, 4, 17, D, 3, 277, 291, grey, "STORES");
+            var lab2 = Side("Lab 2", S, 18, 32, D, 3, 262, 291, violet, "LAB 2");
+            Connect(keel[11], keelQ1, 5f, 5f); Connect(keelQ1, keelQ2, 5f, 5f); Connect(_trunk, trunkQ, 2f, 2f);
+            Connect(keelQ1, trunkQ, 1.5f, 1.5f); Connect(keelQ2, trunkQ, 1.5f, 1.5f);
+            Connect(keelQ1, mess, 4f, 3f); Connect(keelQ1, medical); Connect(passQP, quarters);
+            Connect(keelQ2, lab1); Connect(keelQ2, stores); Connect(passQS, lab2);
+            float[] cabinZ = { 262, 268, 269, 275, 276, 282, 283, 291 };
+            for (int i = 0; i < 4; i++)
+            {
+                Connect(quarters, Span("Cabin " + (i + 1), -32, -21, D, 1, cabinZ[i * 2], cabinZ[i * 2 + 1], grey, "CABIN " + (i + 1)), 2f, 3f);
+                Connect(quarters, Span("Cabin " + (i + 5), -15, -4, D, 1, cabinZ[i * 2], cabinZ[i * 2 + 1], grey, "CABIN " + (i + 5)), 2f, 3f);
+            }
 
-            var lowerBay = Section("Lower bay", new Vector3(0f, -27f, 56f), new Vector3(12f, 6f, 12f), hull,
-                ZoneId.LifeSupport, "LOWER BAY", new[] { Vector3.zero }, 10f,
-                new Opening(Face.PosY));
+            // 8 COMMAND (the collar and the bridge tower above it): a lift from the keel goes up to the bridge
+            Section("8 Command");
+            var keelK1 = Span("Keel K1", -3, 3, D, 3, 294, 319, hull, "KEEL · COMMAND");
+            var trunkK = Span("Service trunk K", -2, 2, TrunkLow, TrunkHigh, 294, 319, hull, "SERVICE TRUNK");
+            var aiCore = Side("AI core", P, 4, 24, D, 7, 301, 319, blue, "AI CORE");
+            var aiCooling = Side("AI core cooling", P, 25, 36, D, 3, 301, 319, blue, "CORE COOLING");
+            Passage("Passage K starboard", keelK1, S, 301, 36, true, "AIRLOCK ACCESS");
+            var comms = Side("Comms and sensors", S, 4, 36, D, 3, 306, 319, violet, "COMMS + SENSORS");
+            var operations = Span("Operations room", -14, 14, D, 5, 320, 339, pale, "OPERATIONS");
+            var officers = Side("Officers' quarters", P, 15, 36, D, 3, 320, 339, grey, "OFFICERS' QUARTERS");
+            var gigBay = Side("Gig bay", S, 15, 36, D, 7, 320, 339, orange, "CAPTAIN'S GIG");
+            const float T0 = 32f, T1 = 36.5f; // the tower deck
+            var liftB = Span("Lift shaft B", -2, 2, 4, 31, 307, 311, hull, "LIFT · BRIDGE");
+            var towerLobby = Span("Tower lobby", -8, 8, T0, T1, 305, 314, hull, "BRIDGE LOBBY");
+            var lockers = Side("Command lockers", P, 9, 19, T0, T1, 305, 314, grey, "COMMAND LOCKERS");
+            var briefing = Side("Briefing room", S, 9, 19, T0, T1, 305, 314, blue, "BRIEFING");
+            var bridge = Span("Bridge", -8, 8, T0, T1, 315, 335, pale, "BRIDGE");
+            var commandCryo = Side("Command cryo", P, 9, 19, T0, T1, 315, 335, violet, "COMMAND CRYO").Breach();
+            var readyRoom = Side("Ready room", S, 9, 19, T0, T1, 315, 335, grey, "CAPTAIN'S READY ROOM");
+            Connect(keelQ2, keelK1, 5f, 5f); Connect(trunkQ, trunkK, 2f, 2f); Connect(keelK1, trunkK, 1.5f, 1.5f);
+            Connect(keelK1, aiCore); Connect(aiCore, aiCooling); Connect(keelK1, comms);
+            Connect(keelK1, operations, 4f, 4f); Connect(operations, officers); Connect(operations, gigBay, 4f, 4f);
+            HullDoor(gigBay, 324f, 335f, -2f, 5f); // the gig's docking door
+            Connect(keelK1, liftB); Connect(liftB, towerLobby);
+            _hullOpenings.Add(new ShipHull.Opening(ShipHull.Surface.Top, 306.5f, 311.5f, -2.5f, 2.5f)); // the lift, up through the collar
+            Connect(towerLobby, lockers); Connect(towerLobby, briefing); Connect(towerLobby, bridge, 4f, 3f);
+            Connect(bridge, commandCryo); Connect(bridge, readyRoom);
+            // The bridge window, looking forward over the prow
+            bridge.Openings.Add(new Opening(Face.PosZ, 14f, 3f, 0f, 0.25f));
+            _hullOpenings.Add(new ShipHull.Opening(ShipHull.Surface.TowerFore, -7f, 7f, 33f, 36f));
+            // What killed the command crew: the tower's port side is torn open
+            commandCryo.Openings.Add(new Opening(Face.NegX, 9f, 3.5f, -0.5f, 0f));
+            _hullOpenings.Add(new ShipHull.Opening(ShipHull.Surface.TowerPort, 320f, 329f, 32.5f, 36f));
 
-            var lifeSupport = Section("Life support", new Vector3(0f, 0f, 70f), new Vector3(10f, 6f, 10f), Greybox.Mat("Green_Prototype"),
-                ZoneId.LifeSupport, "LIFE SUPPORT", new[] { Vector3.zero }, 8f,
-                new Opening(Face.NegZ));
+            FitReport = CheckFit();
+            BuildRooms();
 
-            // Things to catch and hide behind in the hold, and wreckage outside the breach.
-            var orange = Greybox.Mat("Orange_Prototype");
-            var crate = Greybox.Mat("Gray_Prototype");
-            Greybox.Box("Crate A", hold, new Vector3(4f, -6.5f, -1f), new Vector3(3f, 3f, 3f), crate);
-            Greybox.Box("Crate B", hold, new Vector3(7.2f, -6.5f, -1.5f), new Vector3(3f, 3f, 3f), crate, new Vector3(0f, 20f, 0f));
-            Greybox.Box("Crate C", hold, new Vector3(5.5f, -3.5f, -1.5f), new Vector3(3f, 3f, 3f), crate, new Vector3(0f, -12f, 0f));
-            Greybox.Box("Crate D", hold, new Vector3(-7f, -6.5f, 5f), new Vector3(3f, 3f, 3f), crate, new Vector3(0f, 35f, 0f));
-            Greybox.Box("Crate E", hold, new Vector3(-6f, 1f, -3f), new Vector3(3f, 3f, 3f), crate, new Vector3(25f, 10f, 15f)); // adrift
-            Greybox.Box("Gantry low", hold, new Vector3(0f, -2.5f, 6f), new Vector3(24f, 0.4f, 0.4f), orange);
-            Greybox.Box("Gantry high", hold, new Vector3(0f, 4f, -5f), new Vector3(24f, 0.4f, 0.4f), orange);
-            Greybox.Box("Gantry post", hold, new Vector3(-3f, 0f, 6f), new Vector3(0.4f, 16f, 0.4f), orange);
-            Greybox.Box("Wreckage 1", breach, new Vector3(-9f, 1f, -2f), new Vector3(0.5f, 0.5f, 7f), orange, new Vector3(10f, 30f, 0f));
-            Greybox.Box("Wreckage 2", breach, new Vector3(-12f, -2f, 3f), new Vector3(5f, 0.4f, 3f), hull, new Vector3(20f, 40f, 15f));
-            Greybox.Box("Lower crate", lowerBay, new Vector3(4f, -1.5f, 3f), new Vector3(3f, 3f, 3f), crate, new Vector3(0f, 15f, 0f));
+            // The outer hull, with real openings where airlocks, the cargo door and the breaches meet it.
+            // A sun lights the hull and nothing else, so the interior stays dark.
+            var hullRoot = ShipHull.Build(_world, _hullOpenings);
+            foreach (var r in hullRoot.GetComponentsInChildren<Renderer>()) r.renderingLayerMask = DefaultLayer | HullLayer;
+            HullSun();
 
-            var yellow = Greybox.Mat("Yellow_Prototype");
-            Pickup("Power cell", hold, new Vector3(4f, -4.3f, -1f), powerCell, pickedUp, yellow);
-            Pickup("Scrap 1", lowerBay, new Vector3(4f, 0.7f, 3f), scrap, pickedUp, yellow);
-            Pickup("Scrap 2", breach, new Vector3(-3.5f, 0.5f, 1f), scrap, pickedUp, yellow);
+            // --- Dressing: enough shapes to read each space and to have something to grab. ---
+            // Drive and engineering
+            for (int i = -1; i <= 1; i++)
+            {
+                OnFloor("Engine " + (i + 2), driveHall, i * 22f, -6f, new Vector3(14f, 14f, 40f), orange, "main engine", lift: 3f);
+                OnFloor("Propellant pump " + (i + 2), pumps, 0f, i * 16f, new Vector3(6f, 6f, 8f), pale, "propellant pump");
+                OnFloor("Coolant tank " + (i + 2), coolant, 2f, i * 9f, new Vector3(6f, 9f, 6f), pale, "coolant tank");
+                OnFloor("Radiator pump " + (i + 2), radiatorPumps, 4f, i * 7f, new Vector3(5f, 5f, 5f), pale, "radiator coolant pump");
+            }
+            OnFloor("Injector", injectors, 0f, 0f, new Vector3(6f, 6f, 14f), pale, "fuel injector assembly");
+            Console("Drive console", driveControl, 5.9f, 0f, 4f, white, "drive control console");
+            for (int i = -2; i <= 2; i++)
+            {
+                OnFloor("Feed tank " + (i + 3), fuelFeed, i * 8f - 3f, 0f, new Vector3(5f, 6f, 6f), pale, "fuel feed tank");
+                OnFloor("Drive shelf " + (i + 3), driveStores, i * 6f + 6f, 0f, new Vector3(1f, 4f, 7f), grey, "storage shelving", GreyboxKind.Fixture);
+                OnFloor("Stores shelf " + (i + 3), engStores, i * 4f + 4f, 0f, new Vector3(1f, 4f, 16f), grey, "storage shelving", GreyboxKind.Fixture);
+                OnFloor("Breaker cabinet " + (i + 3), switchroom, -14.3f, i * 3.6f, new Vector3(1f, 4f, 2.5f), grey, "breaker cabinet", GreyboxKind.Fixture);
+            }
+            OnFloor("Reactor core", mainReactor, -2f, 0f, new Vector3(8f, 20f, 8f), orange, "main reactor core", lift: 1f);
+            OnFloor("Core gantry low", mainReactor, -2f, 0f, new Vector3(14f, 0.4f, 14f), grey, "reactor gantry", lift: 7f);
+            OnFloor("Core gantry high", mainReactor, -2f, 0f, new Vector3(14f, 0.4f, 14f), grey, "reactor gantry", lift: 14f);
+            Console("Reactor control console", reactorControl, 6.4f, 0f, 5f, white, "reactor control console");
+            OnFloor("Workbench", engWorkshop, 0f, 7.2f, new Vector3(6f, 1f, 1.2f), grey, "engineering workbench", GreyboxKind.Fixture);
+            OnFloor("Gravity generator", gravityPlant, -3f, 0f, new Vector3(10f, 10f, 10f), white, "artificial gravity generator (to be repaired)", lift: 1f);
+            OnFloor("Field coil aft", gravityPlant, -3f, -9f, new Vector3(3f, 13f, 3f), orange, "gravity field coil");
+            OnFloor("Field coil fore", gravityPlant, -3f, 9f, new Vector3(3f, 13f, 3f), orange, "gravity field coil");
+            Console("Gravity plant console", gravityPlant, 14.4f, 9f, 3f, white, "gravity plant console");
 
-            var console = Greybox.Mat("White_Prototype");
-            var reactorConsole = Greybox.Box("Reactor console", reactor, new Vector3(-4.4f, 0f, 0f), new Vector3(0.6f, 1.4f, 1.4f), console);
+            // Holds: colony containers in rows three high, with an aisle in from each keel door
+            foreach (var cargo in new[] { hold1, hold2 })
+            {
+                int n = 0;
+                for (int row = 0; row < 15; row++)
+                {
+                    float z = -31.5f + row * 4.5f;
+                    if (Mathf.Abs(Mathf.Abs(z) - 17.5f) < 3.5f) continue; // the aisles
+                    foreach (float x in new[] { -20f, -7f, 7f, 20f })
+                        for (int level = 0; level < 3; level++)
+                        {
+                            n++;
+                            if (level > 0 && n % 5 == 2) continue; // uneven stack heights
+                            OnFloor("Container " + n, cargo, x, z, new Vector3(11f, 3f, 3f),
+                                n % 3 == 0 ? orange : n % 3 == 1 ? grey : blue, "colony cargo container", lift: level * 3f);
+                        }
+                }
+            }
+            Console("Cargo console", cargoControl, 7.4f, 0f, 3f, white, "cargo control console");
+            for (int i = -1; i <= 1; i++)
+            {
+                OnFloor("Fabricator line " + (i + 2), fabrication, i * 12f, 2f, new Vector3(8f, 6f, 8f), pale, "colony fabrication line");
+                OnFloor("Rover " + (i + 2), vehicleBay, i * 20f, -9f, new Vector3(8f, 4f, 5f), orange, "colony rover");
+                OnFloor("Rover " + (i + 5), vehicleBay, i * 20f, 9f, new Vector3(8f, 4f, 5f), orange, "colony rover");
+                OnFloor("Stores stack " + (i + 2), colonyStores, i * 9f, 4f, new Vector3(3f, 6f, 11f), grey, "colony stores");
+                OnFloor("Cryo compressor " + (i + 2), cryoPlant, i * 16f, 9f, new Vector3(8f, 5f, 6f), pale, "cryo coolant compressor");
+                OnFloor("Cryo coolant tank " + (i + 2), cryoPlant, i * 16f, -8f, new Vector3(8f, 9f, 8f), white, "cryo coolant tank");
+            }
+            for (int i = 0; i < 5; i++)
+                OnFloor("Seed rack " + (i + 1), seedVault, -8f + i * 4f, 2f, new Vector3(1f, 4f, 18f), green, "seed and embryo storage rack", GreyboxKind.Fixture);
+
+            // Cryo banks: three tiers of seven double rows of pods two high, split by a cross-aisle in line
+            // with the doors. About 40 pods a half-row: roughly 1,700 a bank, room for the 6,000.
+            foreach (var bank in banks)
+                for (int tier = 0; tier < 3; tier++)
+                    foreach (float z in new[] { -9.5f, 9.5f })
+                    {
+                        if (tier > 0)
+                            OnFloor("Tier " + (tier + 1) + " deck", bank, 0f, z, new Vector3(42f, 0.3f, 14f), grey, "cryo bank mezzanine deck",
+                                GreyboxKind.Structure, tier * 7f - 0.3f);
+                        for (int row = 0; row < 7; row++)
+                            OnFloor("Pod row", bank, -18f + row * 6f, z, new Vector3(3f, 5f, 14f), white,
+                                "double row of cryo pods, two high (about 40)", lift: tier * 7f);
+                    }
+            foreach (var ward in wards)
+            {
+                for (int i = 0; i < 11; i++)
+                {
+                    float z = -14f + i * 2.8f;
+                    if (Mathf.Abs(z) < 2.5f) continue; // keep the way in from the bank clear
+                    OnFloor("Recovery bed", ward, -4f, z, new Vector3(2.4f, 0.9f, 1.2f), pale, "post-revival recovery bed", GreyboxKind.Fixture);
+                    OnFloor("Recovery bed", ward, 4f, z, new Vector3(2.4f, 0.9f, 1.2f), pale, "post-revival recovery bed", GreyboxKind.Fixture);
+                }
+                Console("Ward station", ward, 0f, 16.1f, 4f, white, "revival ward nurses' station");
+            }
+
+            // Water, gardens, air
+            for (int i = 0; i < 4; i++)
+            {
+                OnFloor("Water tank " + (i + 1), waterStores, -21f + i * 14f, -9f, new Vector3(10f, 12f, 10f), pale, "water tank");
+                OnFloor("Water tank " + (i + 5), waterStores, -21f + i * 14f, 9f, new Vector3(10f, 12f, 10f), pale, "water tank");
+                OnFloor("Reclamation tank " + (i + 1), water, -21f + i * 14f, 5f, new Vector3(6f, 4f, 10f), pale, "water reclamation tank");
+                OnFloor("Recycler " + (i + 1), recycling, -21f + i * 14f, 5f, new Vector3(6f, 4f, 8f), orange, "recycling line");
+                OnFloor("Air tank " + (i + 1), atmosphereTanks, -15f + i * 10f, 3f, new Vector3(6f, 9f, 6f), pale, "reserve atmosphere tank");
+                OnFloor("Battery rack " + (i + 1), batteryHall, -15f + i * 10f, 3f, new Vector3(4f, 8f, 12f), grey, "battery rack");
+                OnFloor("Suit rack " + (i + 1), evaPrep, -6f + i * 4f, 5f, new Vector3(1f, 2.4f, 6f), grey, "EVA suit rack", GreyboxKind.Fixture);
+            }
+            foreach (var gallery in new[] { hydro1, hydro2 })
+                for (int row = 0; row < 13; row++)
+                {
+                    float z = -30f + row * 5f;
+                    if (Mathf.Abs(Mathf.Abs(z) - 17.5f) < 3.5f) continue; // the aisles in from the keel
+                    OnFloor("Grow bed", gallery, 0f, z, new Vector3(48f, 1.2f, 3f), yellow, "hydroponic grow bed");
+                    OnFloor("Grow bed upper", gallery, 0f, z, new Vector3(48f, 1.2f, 3f), yellow, "hydroponic grow bed", lift: 6f);
+                }
+            for (int i = 0; i < 6; i++)
+                OnFloor("Scrubber tower " + (i + 1), mainLifeSupport, -20f + i * 8f, -9f, new Vector3(4f, 9f, 4f), pale, "CO2 scrubber tower");
+            for (int i = -1; i <= 1; i++)
+                OnFloor("Oxygen tank " + (i + 2), mainLifeSupport, i * 15f, 9f, new Vector3(10f, 5f, 4f), blue, "oxygen tank");
+            Console("Main life support console", mainLifeSupport, 28.4f, 6f, 3f, white, "main life support console");
+
+            // Habitat
+            for (int i = 0; i < 5; i++)
+                OnFloor("Med bed " + (i + 1), medical, 8f, -11f + i * 5.5f, new Vector3(3f, 0.9f, 2f), pale, "medical bed", GreyboxKind.Fixture);
+            for (int i = -1; i <= 1; i++)
+                OnFloor("Mess table " + (i + 2), mess, -3f, i * 9f, new Vector3(12f, 0.9f, 2f), grey, "mess table", GreyboxKind.Fixture);
+            OnFloor("Lab bench 1", lab1, 4f, 0f, new Vector3(2f, 1f, 9f), grey, "lab bench", GreyboxKind.Fixture);
+            OnFloor("Lab bench 2", lab2, 4f, 3f, new Vector3(2f, 1f, 16f), grey, "lab bench", GreyboxKind.Fixture);
+            for (int i = 0; i < 4; i++)
+                OnFloor("Stores shelf " + (i + 1), stores, -1f + i * 2.2f, 0f, new Vector3(1f, 4f, 9f), grey, "storage shelving", GreyboxKind.Fixture);
+
+            // Command
+            OnFloor("AI core column", aiCore, -2f, 0f, new Vector3(4f, 9.5f, 4f), white, "the ship AI's core");
+            OnFloor("Core chiller", aiCooling, 0f, 0f, new Vector3(4f, 4f, 10f), pale, "AI core chiller");
+            Console("Comms console", comms, 0f, 5.9f, 10f, white, "comms and sensor consoles");
+            OnFloor("Schematic table", operations, 0f, 0f, new Vector3(5f, 1f, 3.5f), blue, "ship schematic table (home base)", GreyboxKind.Fixture);
+            OnFloor("Operations consoles", operations, 0f, 8.9f, new Vector3(14f, 1.4f, 0.6f), white, "operations and astrogation consoles", GreyboxKind.Fixture);
+            for (int i = 0; i < 4; i++)
+                OnFloor("Officer's bunk " + (i + 1), officers, -8f, -6.6f + i * 4.4f, new Vector3(2.4f, 0.9f, 1.2f), pale, "officer's bunk", GreyboxKind.Fixture);
+            OnFloor("Captain's gig", gigBay, 2f, 1.5f, new Vector3(8f, 4f, 12f), white, "the captain's gig (small craft)", lift: 1f);
+            OnFloor("Helm", bridge, 0f, 8.6f, new Vector3(10f, 0.9f, 0.6f), white, "helm consoles", GreyboxKind.Fixture);
+            OnFloor("Captain's chair", bridge, 0f, 3f, new Vector3(1.2f, 1.6f, 1.2f), grey, "captain's chair", GreyboxKind.Fixture);
+            OnFloor("Briefing table", briefing, 0f, 0f, new Vector3(3f, 0.9f, 5f), grey, "briefing table", GreyboxKind.Fixture);
+            var glass = Greybox.Box("Bridge window glass", bridge.Built, new Vector3(0f, 0.25f, bridge.Size.z / 2f + 0.25f), new Vector3(14f, 3f, 0.1f), blue,
+                default, GreyboxKind.Fixture, "bridge window glass (invisible until there is art)");
+            glass.GetComponent<Renderer>().enabled = false; // it still stops you
+            for (int i = 0; i < 4; i++)
+                Prop("Command pod " + (i + 1), commandCryo, new Vector3(2f - (i % 2) * 3f, -1.5f + (i / 2) * 2.5f, -3.5f + i * 2.3f), new Vector3(1.2f, 1.2f, 2.6f),
+                    white, "destroyed command-crew cryo pod", GreyboxKind.Prop, new Vector3(15f * i, 20f + 25f * i, 10f * i));
+            Greybox.Lamp(commandCryo.Built, new Vector3(-11f, 4f, 0f), 40f, 220f, new Color(1f, 0.97f, 0.9f)).name = "Sunlight";
+            OnFloor("Ready room desk", readyRoom, 2f, 0f, new Vector3(1.5f, 1f, 4f), grey, "captain's desk", GreyboxKind.Fixture);
+
+            // Crawl spaces: a pipe run to follow
+            foreach (var crawl in new[] { trunkE, _trunk, trunkQ, trunkK, _wingPort, _wingStarboard })
+                Prop("Pipe run", crawl, new Vector3(crawl.Size.x / 2f - 0.3f, 0.8f, 0f), new Vector3(0.3f, 0.3f, crawl.Size.z), orange, "service pipe run", GreyboxKind.Fixture);
+
+            // Midships: the working section's own dressing, pickups and consoles.
+            Transform holdT = hold.Built, breachT = breach.Built, lowerT = lowerBay.Built;
+            Greybox.Lamp(breachT, new Vector3(14f, 6f, 3f), 40f, 220f, new Color(1f, 0.97f, 0.9f)).name = "Sunlight";
+            Greybox.Box("Crate A", holdT, new Vector3(-7f, -6.5f, -5f), new Vector3(3f, 3f, 3f), grey);
+            Greybox.Box("Crate B", holdT, new Vector3(-3.8f, -6.5f, -5.5f), new Vector3(3f, 3f, 3f), grey, new Vector3(0f, 20f, 0f));
+            Greybox.Box("Crate C", holdT, new Vector3(-5.5f, -3.5f, -5.5f), new Vector3(3f, 3f, 3f), grey, new Vector3(0f, -12f, 0f));
+            Greybox.Box("Crate D", holdT, new Vector3(6f, -6.5f, 6f), new Vector3(3f, 3f, 3f), grey, new Vector3(0f, 35f, 0f));
+            Greybox.Box("Crate E", holdT, new Vector3(4f, 1f, -3f), new Vector3(3f, 3f, 3f), grey, new Vector3(25f, 10f, 15f)); // adrift
+            Greybox.Box("Gantry low", holdT, new Vector3(0f, -2.5f, 6f), new Vector3(26f, 0.4f, 0.4f), orange);
+            Greybox.Box("Gantry high", holdT, new Vector3(0f, 4f, -5f), new Vector3(26f, 0.4f, 0.4f), orange);
+            Greybox.Box("Gantry post", holdT, new Vector3(-3f, 0f, 6f), new Vector3(0.4f, 16f, 0.4f), orange);
+            Greybox.Box("Wreckage 1", breachT, new Vector3(4f, 1f, -2f), new Vector3(0.5f, 0.5f, 7f), orange, new Vector3(10f, 30f, 0f));
+            Greybox.Box("Wreckage 2", breachT, new Vector3(6f, -2f, 3f), new Vector3(5f, 0.4f, 3f), hull, new Vector3(20f, 40f, 15f));
+            Greybox.Box("Lower crate", lowerT, new Vector3(-3f, -1.5f, 3f), new Vector3(3f, 3f, 3f), grey, new Vector3(0f, 15f, 0f));
+
+            Pickup("Power cell", holdT, new Vector3(-7f, -4.3f, -5f), powerCell, pickedUp, yellow);
+            Pickup("Scrap 1", lowerT, new Vector3(-3f, 0.7f, 3f), scrap, pickedUp, yellow);
+            Pickup("Scrap 2", breachT, new Vector3(-3.5f, 0.5f, 1f), scrap, pickedUp, yellow);
+
+            foreach (float x in new[] { -3f, 3f })
+                foreach (float z in new[] { -5.5f, 5.5f })
+                    OnFloor("Revival pod", revival, x, z, new Vector3(2.6f, 1.2f, 1.2f), white, "emergency revival pod", GreyboxKind.Fixture);
+            for (int i = 0; i < 4; i++)
+                OnFloor("Recovery bed " + (i + 1), revivalMed, -4.5f + i * 3f, 5.8f, new Vector3(1.2f, 0.9f, 2.4f), pale, "post-revival recovery bed", GreyboxKind.Fixture);
+            OnFloor("Thaw cradle", revivalMed, 3f, -4.5f, new Vector3(3f, 1.2f, 1.4f), blue, "thaw cradle for a pod brought from the banks", GreyboxKind.Fixture);
+            Console("Revival med console", revivalMed, 6.4f, -3f, 3f, white, "revival medical console");
+            Console("Cryo monitoring console", cryoMonitor, 0f, -5.9f, 6f, white, "cryo monitoring console");
+            for (int i = -1; i <= 1; i++)
+                OnFloor("Breaker cabinet " + (i + 2), midSwitchroom, -6.3f, i * 3.5f, new Vector3(1f, 4f, 2.5f), grey, "breaker cabinet", GreyboxKind.Fixture);
+            for (int i = 0; i < 4; i++)
+                OnFloor("Parts shelf " + (i + 1), partsStore, -6f + i * 5f, 2f, new Vector3(1f, 4f, 8f), grey, "storage shelving", GreyboxKind.Fixture);
+            OnFloor("Filter crates", filterStore, -2f, 3f, new Vector3(3f, 3f, 5f), grey, "spare filter crates");
+            OnFloor("Lift winch", liftMachinery, 0f, 2f, new Vector3(2f, 2f, 3f), orange, "lift winch");
+
+            var reactorConsole = Console("Reactor console", auxReactor, -6.4f, 0f, 1.4f, white, "auxiliary reactor console");
             Set(reactorConsole.AddComponent<InstallPoint>(),
                 ("requiredItem", powerCell), ("system", (int)ShipSystemId.Reactor), ("host", host), ("installed", systemRestored));
 
-            var fabricator = Greybox.Box("Fabricator", workshop, new Vector3(4.4f, 0f, 0f), new Vector3(0.6f, 1.4f, 1.4f), console);
+            var fabricator = Console("Fabricator", workshop, 6.4f, 0f, 1.4f, white, "fabricator");
             Set(fabricator.AddComponent<FabricatorPoint>(),
                 ("recipe", Asset<FabricationRecipe>("Recipes/Recipe_AirFilter.asset")), ("host", host),
                 ("powerDemand", 0f), ("powerThreshold", 0.75f));
 
-            var lifeSupportConsole = Greybox.Box("Life support console", lifeSupport, new Vector3(0f, 0f, 4.4f), new Vector3(1.4f, 1.4f, 0.6f), console);
+            var lifeSupportConsole = Console("Life support console", lifeSupport, -6.4f, 0f, 1.4f, white, "backup life support console");
             Set(lifeSupportConsole.AddComponent<InstallPoint>(),
                 ("requiredItem", airFilter), ("system", (int)ShipSystemId.LifeSupport), ("host", host), ("installed", systemRestored));
 
             // --- The player: the zero-g rig plus hands (inventory + interaction) ---
-            var player = Greybox.Player(Vector3.zero, out var camera);
+            var player = Greybox.Player(revival.Centre, out var camera); // you wake in the emergency revival bay
             Set(player.AddComponent<PlayerInventory>(), ("itemPickedUp", pickedUp), ("inventoryChanged", inventoryChanged));
             var interactor = player.AddComponent<PlayerInteractor>();
             Set(interactor, ("playerCamera", camera), ("reach", 3f), ("interactAction", Greybox.Action("Interact")), ("host", host));
             Set(player.AddComponent<InteractionPromptHud>(), ("interactor", interactor));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log("[SalvageRunSceneBuilder] Built " + ScenePath);
+            Debug.Log("[SalvageRunSceneBuilder] Built " + ScenePath); BuildStamp = "T1796420140645";
         }
 
-        static Transform _world;
-        static ShipSimulationHost _host;
+        const uint DefaultLayer = 1u, HullLayer = 2u; // rendering layers: lamps light Default, the sun lights Hull
 
-        /// One compartment of the ship: walls with doorways, lamps, a label, and (if it belongs to an
-        /// atmosphere zone) air that follows the ship sim. A null zone means it never holds air.
-        static Transform Section(string name, Vector3 centre, Vector3 interior, Material mat, ZoneId? zone,
-            string label, Vector3[] lampPositions, float lampIntensity, params Opening[] openings)
+        /// Sunlight that falls only on the hull's rendering layer.
+        static void HullSun()
         {
-            var room = Greybox.Compartment(name, _world, centre, interior, mat, openings);
-            float range = Mathf.Max(interior.x, interior.y, interior.z) * 0.8f + 4f;
-            var lamps = new List<Object>();
-            foreach (var p in lampPositions)
-                lamps.Add(Greybox.Lamp(room, p, range, lampIntensity, new Color(1f, 0.93f, 0.8f)));
+            OnlyHull(HullLight("Sun (hull only)", 1.4f, new Color(1f, 0.96f, 0.9f), new Vector3(38f, 140f, 0f), "the local star"));
+            OnlyHull(HullLight("Starlight fill (hull only)", 0.3f, new Color(0.6f, 0.7f, 1f), new Vector3(-25f, -50f, 0f), "starlight, so the dark side isn't black"));
+        }
 
-            if (zone.HasValue)
+        static void OnlyHull(Light sun)
+        {
+            var dataType = System.Type.GetType("UnityEngine.Rendering.Universal.UniversalAdditionalLightData, Unity.RenderPipelines.Universal.Runtime");
+            if (dataType == null) { Debug.LogError("[SalvageRunSceneBuilder] URP light data type not found; the sun will light everything."); return; }
+            var data = sun.GetComponent(dataType);
+            if (data == null) data = sun.gameObject.AddComponent(dataType);
+            var so = new SerializedObject(data);
+            var mask = so.FindProperty("m_RenderingLayersMask");
+            var bits = mask != null ? mask.FindPropertyRelative("m_Bits") : null;
+            if (bits == null) { Debug.LogError("[SalvageRunSceneBuilder] URP light rendering-layer field not found; the sun will light everything."); return; }
+            bits.uintValue = HullLayer;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static Light HullLight(string name, float intensity, Color colour, Vector3 euler, string standsFor)
+        {
+            var light = new GameObject(name).AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = intensity;
+            light.color = colour;
+            light.shadows = LightShadows.None;
+            light.transform.rotation = Quaternion.Euler(euler);
+            Greybox.Mark(light, GreyboxKind.Light, standsFor);
+            return light;
+        }
+
+        const float TrunkLow = -6.5f, TrunkHigh = -4f; // the crawl spaces under the main deck
+        public static string FitReport = "";
+        static readonly List<ShipHull.Opening> _hullOpenings = new List<ShipHull.Opening>();
+        static RoomSpec _trunk, _wingPort, _wingStarboard;
+        static Material _passageMat, _airlockMat;
+        static int _airlocks;
+
+        /// The midbody is twelve bays, one between each pair of hull frames.
+        static float BayAft(int k) => k == 0 ? -207f : -207.5f + 35f * k;
+        static float BayFore(int k) => k == 11 ? 211f : -173.5f + 35f * k;
+
+        /// A compartment on one side of the keel (side -1 port, +1 starboard), from inboard to outboard.
+        static RoomSpec Side(string name, float side, float inboard, float outboard, float y0, float y1, float z0, float z1,
+            Material mat, string label, ZoneId? zone = null)
+            => side > 0f ? Span(name, inboard, outboard, y0, y1, z0, z1, mat, label, zone)
+                         : Span(name, -outboard, -inboard, y0, y1, z0, z1, mat, label, zone);
+
+        /// A cross passage from the keel out to the hull (whose flush half-width is given), four metres
+        /// along the ship from z0; optionally ending in an airlock with a door through the hull.
+        static RoomSpec Passage(string name, RoomSpec keel, float side, float z0, float halfWidth, bool airlock, string label, ZoneId? zone = null)
+        {
+            var passage = Side(name, side, 4f, airlock ? halfWidth - 6f : halfWidth, Deck, 1f, z0, z0 + 4f, _passageMat, label, zone);
+            Connect(keel, passage);
+            if (airlock)
             {
-                var air = Greybox.Air(room, interior);
-                var link = air.AddComponent<ZoneAtmosphere>();
-                Set(link, ("host", _host), ("zone", (int)zone.Value));
-                SetArray(link, "lamps", lamps);
+                var chamber = Side("Airlock " + _airlocks, side, halfWidth - 5f, halfWidth, Deck, 1f, z0, z0 + 4f, _airlockMat, "AIRLOCK " + _airlocks);
+                _airlocks++;
+                Connect(passage, chamber);
+                HullDoor(chamber, z0 + 0.5f, z0 + 3.5f, Deck, 0f);
+                _lastAirlock = chamber;
             }
-            if (label != null)
-                Greybox.Label(label, room, new Vector3(0f, interior.y / 2f - 0.8f, 0f), 0.12f, zone.HasValue ? Color.white : new Color(1f, 0.35f, 0.3f));
+            return passage;
+        }
+
+        static RoomSpec _lastAirlock;
+
+        /// A cross passage at the aft edge of a midbody bay, with a crawlway under it joining the service
+        /// trunk to that side's wing crawlway, and hatches down from the passage and its airlock.
+        static RoomSpec MidPassage(string name, RoomSpec keel, float side, int bay, bool airlock, string label, ZoneId? zone = null)
+        {
+            float z0 = BayAft(bay);
+            var passage = Passage(name, keel, side, z0, 62f, airlock, label, zone);
+            var wing = side > 0f ? _wingStarboard : _wingPort;
+            var crawl = Side(name + " crawlway", side, 3f, 58.5f, TrunkLow, TrunkHigh, z0, z0 + 4f, _passageMat, "CRAWLWAY");
+            Connect(_trunk, crawl, 2f, 2f);
+            Connect(crawl, wing, 2f, 2f);
+            Connect(passage, crawl, 1.5f, 1.5f);
+            if (airlock) Connect(_lastAirlock, wing, 1.5f, 1.5f);
+            return passage;
+        }
+
+        /// One of the four cryo sites: a bank of pods filling most of a bay on one side, with its revival
+        /// ward outboard against the hull.
+        static void CryoSite(string letter, RoomSpec keel, float side, List<RoomSpec> banks, List<RoomSpec> wards, Material bankMat, Material wardMat)
+        {
+            var bank = Side("Cryo bank " + letter, side, 4f, 48f, Deck, 18f, keel.Min.z, keel.Max.z, bankMat, "CRYO BANK " + letter + " · 1,500");
+            var ward = Side("Revival ward " + letter, side, 49f, 62f, Deck, 3f, keel.Min.z, keel.Max.z, wardMat, "REVIVAL WARD " + letter);
+            Connect(keel, bank, 4f, 4f);
+            Connect(bank, ward, 4f, 3f);
+            banks.Add(bank);
+            wards.Add(ward);
+        }
+
+        /// An opening through a compartment's outboard wall and the hull beyond it, given in ship coordinates.
+        static void HullDoor(RoomSpec room, float zMin, float zMax, float yMin, float yMax)
+        {
+            bool port = room.Centre.x < 0f;
+            room.Openings.Add(new Opening(port ? Face.NegX : Face.PosX, zMax - zMin, yMax - yMin,
+                (zMin + zMax) / 2f - room.Centre.z, (yMin + yMax) / 2f - room.Centre.y));
+            _hullOpenings.Add(new ShipHull.Opening(port, zMin, zMax, yMin, yMax));
+        }
+
+        /// Checks the layout against the hull and against itself: every compartment (with its walls) inside
+        /// the hull's inner face, and no two compartments sharing space.
+        static string CheckFit()
+        {
+            var problems = new List<string>();
+            var wall = Vector3.one * Greybox.Wall;
+            const float eps = 0.01f;
+            for (int i = 0; i < _rooms.Count; i++)
+            {
+                Vector3 aMin = _rooms[i].Min - wall, aMax = _rooms[i].Max + wall;
+                if (!ShipHull.Holds(aMin, aMax)) problems.Add(_rooms[i].Name + " pokes through the hull");
+                for (int j = i + 1; j < _rooms.Count; j++)
+                {
+                    Vector3 bMin = _rooms[j].Min - wall, bMax = _rooms[j].Max + wall;
+                    if (aMin.x < bMax.x - eps && bMin.x < aMax.x - eps && aMin.y < bMax.y - eps && bMin.y < aMax.y - eps
+                        && aMin.z < bMax.z - eps && bMin.z < aMax.z - eps)
+                        problems.Add(_rooms[i].Name + " overlaps " + _rooms[j].Name);
+                }
+            }
+            string result = problems.Count == 0
+                ? _rooms.Count + " compartments: all inside the hull, none overlapping"
+                : problems.Count + " layout problems: " + string.Join("; ", problems);
+            if (problems.Count > 0) Debug.LogWarning("[SalvageRunSceneBuilder] " + result); else Debug.Log("[SalvageRunSceneBuilder] " + result);
+            return result;
+        }
+
+        static Transform _world, _section;
+        static ShipSimulationHost _host;
+        static readonly List<RoomSpec> _rooms = new List<RoomSpec>();
+
+        /// One compartment, described by the corners of its interior, before it is built.
+        sealed class RoomSpec
+        {
+            public string Name, Label;
+            public Vector3 Min, Max;
+            public Material Mat;
+            public ZoneId? Zone;      // null = not wired to the sim: no air
+            public bool Breached;     // open to space: no lamps, red label
+            public Transform Parent, Built;
+            public readonly List<Opening> Openings = new List<Opening>();
+            public Vector3 Centre => (Min + Max) / 2f;
+            public Vector3 Size => Max - Min;
+            public RoomSpec Breach() { Breached = true; return this; }
+        }
+
+        static void Section(string name)
+        {
+            _section = new GameObject(name).transform;
+            _section.SetParent(_world, false);
+        }
+
+        static RoomSpec Span(string name, float x0, float x1, float y0, float y1, float z0, float z1,
+            Material mat, string label, ZoneId? zone = null)
+        {
+            var room = new RoomSpec
+            {
+                Name = name, Label = label, Mat = mat, Zone = zone, Parent = _section,
+                Min = new Vector3(x0, y0, z0), Max = new Vector3(x1, y1, z1),
+            };
+            _rooms.Add(room);
             return room;
+        }
+
+        /// Cuts a doorway between two compartments that share a bulkhead (interiors exactly two wall
+        /// thicknesses apart on one axis, overlapping on the other two). Anything else is a layout mistake.
+        static void Connect(RoomSpec a, RoomSpec b, float width = 3f, float height = 3f)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                RoomSpec lo, hi;
+                if (Mathf.Abs(b.Min[k] - a.Max[k] - 2f * Greybox.Wall) < 0.01f) { lo = a; hi = b; }
+                else if (Mathf.Abs(a.Min[k] - b.Max[k] - 2f * Greybox.Wall) < 0.01f) { lo = b; hi = a; }
+                else continue;
+                // In-plane axes, matching Opening: X walls (z, y), Y walls (x, z), Z walls (x, y).
+                int u = k == 0 ? 2 : 0, v = k == 1 ? 2 : 1;
+                Vector3 oMin = Vector3.Max(a.Min, b.Min), oMax = Vector3.Min(a.Max, b.Max);
+                float ou = oMax[u] - oMin[u], ov = oMax[v] - oMin[v];
+                if (ou < 1.5f || ov < 1.5f) continue;
+                float w = Mathf.Min(width, ou - 0.5f), h = Mathf.Min(height, ov - 0.5f);
+                // Doors in side walls sit on the floor (of whichever room's floor is higher), so the deck can
+                // be walked; hatches in floors and ceilings are centred.
+                float cu = (oMin[u] + oMax[u]) / 2f, cv = k == 1 ? (oMin[v] + oMax[v]) / 2f : oMin[v] + h / 2f;
+                lo.Openings.Add(new Opening((Face)(k * 2 + 1), w, h, cu - lo.Centre[u], cv - lo.Centre[v]));
+                hi.Openings.Add(new Opening((Face)(k * 2), w, h, cu - hi.Centre[u], cv - hi.Centre[v]));
+                return;
+            }
+            throw new System.InvalidOperationException($"{a.Name} and {b.Name} don't share a bulkhead; can't connect them.");
+        }
+
+        /// Builds every compartment declared so far: walls and doorways, lamps, a label, and (if it belongs
+        /// to an atmosphere zone) air that follows the ship sim. Compartments with no zone get dim red
+        /// emergency lamps; breached ones get none.
+        static void BuildRooms()
+        {
+            var warm = new Color(1f, 0.93f, 0.8f);
+            var emergency = new Color(1f, 0.12f, 0.08f);
+            foreach (var spec in _rooms)
+            {
+                Vector3 size = spec.Size;
+                var room = Greybox.Compartment(spec.Name, spec.Parent, spec.Centre, size, spec.Mat, spec.Openings.ToArray());
+                spec.Built = room;
+
+                var lamps = new List<Object>();
+                if (!spec.Breached)
+                {
+                    int axis = size.x >= size.y && size.x >= size.z ? 0 : size.z >= size.y ? 2 : 1;
+                    float length = size[axis], widest = Mathf.Max(size.x, size.y, size.z);
+                    float narrow = Mathf.Min(size[(axis + 1) % 3], size[(axis + 2) % 3]);
+                    int count = Mathf.Clamp(Mathf.RoundToInt(length / 14f), 1, 4);
+                    float intensity = widest <= 16f ? (narrow <= 4.5f ? 4f : 8f) : widest <= 30f ? 45f : 120f;
+                    float range = Mathf.Min(length / count * 0.8f + narrow * 0.5f + 4f, 45f);
+                    float lift = axis == 1 ? 0f : Mathf.Min(1.5f, size.y / 2f - 0.5f);
+                    for (int i = 0; i < count; i++)
+                    {
+                        var p = new Vector3(0f, lift, 0f);
+                        p[axis] = -length / 2f + length * (i + 0.5f) / count;
+                        lamps.Add(spec.Zone.HasValue
+                            ? Greybox.Lamp(room, p, range, intensity, warm)
+                            : Greybox.Lamp(room, p, range, intensity * 0.25f, emergency));
+                    }
+                }
+
+                if (spec.Zone.HasValue)
+                {
+                    var air = Greybox.Air(room, size);
+                    var link = air.AddComponent<ZoneAtmosphere>();
+                    Set(link, ("host", _host), ("zone", (int)spec.Zone.Value));
+                    SetArray(link, "lamps", lamps);
+                }
+                if (spec.Label != null)
+                {
+                    bool big = Mathf.Min(size.x, size.z) > 20f; // a hall, not a long corridor
+                    var colour = spec.Breached ? new Color(1f, 0.35f, 0.3f) : spec.Zone.HasValue ? Color.white : new Color(0.6f, 0.75f, 0.9f);
+                    Greybox.Label(spec.Label, room, new Vector3(0f, size.y / 2f - 0.8f, 0f), big ? 0.3f : 0.12f, colour, big ? 140f : 60f);
+                }
+            }
+        }
+
+        /// A placeholder object inside a compartment, positioned relative to its centre.
+        static void Prop(string name, RoomSpec room, Vector3 localPosition, Vector3 size, Material mat, string standsFor,
+            GreyboxKind kind = GreyboxKind.Prop, Vector3 euler = default)
+            => Greybox.Box(name, room.Built, localPosition, size, mat, euler, kind, standsFor);
+
+        /// A placeholder standing on a compartment's floor (plus an optional lift), at x and z from its centre.
+        static GameObject OnFloor(string name, RoomSpec room, float x, float z, Vector3 size, Material mat, string standsFor,
+            GreyboxKind kind = GreyboxKind.Prop, float lift = 0f)
+            => Greybox.Box(name, room.Built, new Vector3(x, -room.Size.y / 2f + size.y / 2f + lift, z), size, mat, default, kind, standsFor);
+
+        /// A console against a wall: thin toward whichever wall (port/starboard or fore/aft) it is nearest.
+        static GameObject Console(string name, RoomSpec room, float x, float z, float length, Material mat, string standsFor)
+        {
+            bool onSideWall = room.Size.x / 2f - Mathf.Abs(x) < room.Size.z / 2f - Mathf.Abs(z);
+            var size = onSideWall ? new Vector3(0.6f, 1.4f, length) : new Vector3(length, 1.4f, 0.6f);
+            return OnFloor(name, room, x, z, size, mat, standsFor, GreyboxKind.Fixture);
         }
 
         static void Pickup(string name, Transform parent, Vector3 position, ItemDefinition item,

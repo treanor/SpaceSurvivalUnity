@@ -9,7 +9,7 @@ namespace Ship.Player.EditorTools
     /// Y walls (floor/ceiling) use (x, z), Z walls use (x, y).
     public enum Face { NegX, PosX, NegY, PosY, NegZ, PosZ }
 
-    /// A rectangular hole in one wall of a compartment (at most one per wall).
+    /// A rectangular hole in one wall of a compartment. A wall can have several, side by side.
     public readonly struct Opening
     {
         public readonly Face Face;
@@ -56,9 +56,19 @@ namespace Ship.Player.EditorTools
             RenderSettings.ambientLight = new Color(0.035f, 0.04f, 0.05f);
         }
 
+        /// Marks an object as placeholder greybox (see GreyboxPart).
+        public static T Mark<T>(T component, GreyboxKind kind, string standsFor = "") where T : Component
+        {
+            var part = component.gameObject.GetComponent<GreyboxPart>();
+            if (part == null) part = component.gameObject.AddComponent<GreyboxPart>();
+            part.kind = kind;
+            part.standsFor = standsFor;
+            return component;
+        }
+
         /// A static cube. Centre and rotation are local to the parent.
         public static GameObject Box(string name, Transform parent, Vector3 centre, Vector3 size, Material mat,
-            Vector3 euler = default)
+            Vector3 euler = default, GreyboxKind kind = GreyboxKind.Prop, string standsFor = "")
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -68,11 +78,12 @@ namespace Ship.Player.EditorTools
             go.transform.localScale = size;
             go.isStatic = true;
             if (mat != null) go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            Mark(go.transform, kind, standsFor);
             return go;
         }
 
-        /// A hollow box: six walls outside the given interior, each with at most one rectangular opening.
-        /// An opening as large as its wall leaves that wall out. Two compartments whose walls touch, with
+        /// A hollow box: six walls outside the given interior, each with any number of rectangular openings
+        /// (side by side along the wall's first in-plane axis). Two compartments whose walls touch, with
         /// matching openings, make a doorway one metre deep.
         public static Transform Compartment(string name, Transform parent, Vector3 centre, Vector3 interior,
             Material mat, params Opening[] openings)
@@ -80,16 +91,13 @@ namespace Ship.Player.EditorTools
             var room = new GameObject(name).transform;
             room.SetParent(parent, false);
             room.localPosition = centre;
+            Mark(room, GreyboxKind.Compartment);
             foreach (Face face in System.Enum.GetValues(typeof(Face)))
-            {
-                Opening? opening = null;
-                foreach (var o in openings) if (o.Face == face) opening = o;
-                BuildWall(room, face, interior, mat, opening);
-            }
+                BuildWall(room, face, interior, mat, openings.Where(o => o.Face == face).OrderBy(o => o.Offset.x).ToList());
             return room;
         }
 
-        static void BuildWall(Transform room, Face face, Vector3 interior, Material mat, Opening? opening)
+        static void BuildWall(Transform room, Face face, Vector3 interior, Material mat, System.Collections.Generic.List<Opening> openings)
         {
             float w = interior.x, h = interior.y, d = interior.z, t = Wall;
             int axis = (int)face / 2;                    // 0 = x, 1 = y, 2 = z
@@ -110,18 +118,102 @@ namespace Ship.Player.EditorTools
                 if (axis == 0) { c = new Vector3(along, cv, cu); s = new Vector3(t, sv, su); }
                 else if (axis == 1) { c = new Vector3(cu, along, cv); s = new Vector3(su, t, sv); }
                 else { c = new Vector3(cu, cv, along); s = new Vector3(su, sv, t); }
-                Box("Wall " + face + suffix, room, c, s, mat);
+                Box("Wall " + face + suffix, room, c, s, mat, default, GreyboxKind.Structure);
             }
 
+            // Cut the wall into a grid along every opening edge, then keep the cells no opening covers,
+            // merging neighbours along v so a plain stretch of wall is one box.
             float U = span.x / 2f, V = span.y / 2f;
-            if (opening == null) { Piece("", -U, U, -V, V); return; }
-            var o = opening.Value;
-            float ou0 = Mathf.Max(-U, o.Offset.x - o.Size.x / 2f), ou1 = Mathf.Min(U, o.Offset.x + o.Size.x / 2f);
-            float ov0 = Mathf.Max(-V, o.Offset.y - o.Size.y / 2f), ov1 = Mathf.Min(V, o.Offset.y + o.Size.y / 2f);
-            Piece(" a", -U, ou0, -V, V);
-            Piece(" b", ou1, U, -V, V);
-            Piece(" c", ou0, ou1, -V, ov0);
-            Piece(" d", ou0, ou1, ov1, V);
+            var rects = openings.Select(o => new Rect(
+                Mathf.Max(-U, o.Offset.x - o.Size.x / 2f), Mathf.Max(-V, o.Offset.y - o.Size.y / 2f), 0f, 0f)
+            {
+                xMax = Mathf.Min(U, o.Offset.x + o.Size.x / 2f), yMax = Mathf.Min(V, o.Offset.y + o.Size.y / 2f),
+            }).ToList();
+            var us = rects.SelectMany(r => new[] { r.xMin, r.xMax }).Append(-U).Append(U).Distinct().OrderBy(x => x).ToList();
+            var vs = rects.SelectMany(r => new[] { r.yMin, r.yMax }).Append(-V).Append(V).Distinct().OrderBy(x => x).ToList();
+            int n = 0;
+            for (int i = 0; i + 1 < us.Count; i++)
+            {
+                float uMid = (us[i] + us[i + 1]) / 2f;
+                int runStart = -1;
+                for (int j = 0; j + 1 <= vs.Count; j++)
+                {
+                    bool solid = j + 1 < vs.Count && !rects.Any(r => r.Contains(new Vector2(uMid, (vs[j] + vs[j + 1]) / 2f)));
+                    if (solid && runStart < 0) runStart = j;
+                    if (!solid && runStart >= 0)
+                    {
+                        Piece(openings.Count == 0 ? "" : " " + (n++), us[i], us[i + 1], vs[runStart], vs[j]);
+                        runStart = -1;
+                    }
+                }
+            }
+        }
+
+        /// A flat convex slab: the outline (a planar polygon, any winding) pushed inward by a thickness.
+        /// Used for hull plating. The collider is convex, so the zero-g controller can grab it.
+        public static GameObject Plate(string name, Transform parent, Vector3[] outline, Vector3 outward, float thickness,
+            Material mat, GreyboxKind kind = GreyboxKind.Hull, string standsFor = "")
+        {
+            int n = outline.Length;
+            var centre = Vector3.zero;
+            foreach (var p in outline) centre += p;
+            centre /= n;
+            var normal = Vector3.Cross(outline[1] - outline[0], outline[2] - outline[0]).normalized;
+            if (Vector3.Dot(normal, outward) < 0f) normal = -normal;
+
+            var outer = outline.Select(p => p - centre).ToArray();
+            var inner = outer.Select(p => p - normal * thickness).ToArray();
+            var verts = new System.Collections.Generic.List<Vector3>();
+            var normals = new System.Collections.Generic.List<Vector3>();
+            var uvs = new System.Collections.Generic.List<Vector2>();
+            var tris = new System.Collections.Generic.List<int>();
+
+            void Face(Vector3[] poly, Vector3 faceNormal)
+            {
+                // Unity's front faces wind clockwise: cross(v1 - v0, v2 - v0) must point along the normal.
+                if (Vector3.Dot(Vector3.Cross(poly[1] - poly[0], poly[2] - poly[0]), faceNormal) < 0f) poly = poly.Reverse().ToArray();
+                var t1 = Vector3.Cross(faceNormal, Mathf.Abs(faceNormal.y) > 0.9f ? Vector3.forward : Vector3.up).normalized;
+                var t2 = Vector3.Cross(faceNormal, t1);
+                int start = verts.Count;
+                foreach (var p in poly)
+                {
+                    verts.Add(p);
+                    normals.Add(faceNormal);
+                    uvs.Add(new Vector2(Vector3.Dot(p + centre, t1), Vector3.Dot(p + centre, t2)));
+                }
+                for (int i = 1; i + 1 < poly.Length; i++) { tris.Add(start); tris.Add(start + i); tris.Add(start + i + 1); }
+            }
+
+            Face(outer, normal);
+            Face(inner, -normal);
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                var edgeMid = (outer[i] + outer[j]) / 2f;
+                var side = Vector3.Cross(outer[j] - outer[i], normal).normalized;
+                if (Vector3.Dot(side, edgeMid) < 0f) side = -side; // away from the slab's middle
+                Face(new[] { outer[i], outer[j], inner[j], inner[i] }, side);
+            }
+
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(verts);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = centre;
+            go.isStatic = true;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            if (mat != null) renderer.sharedMaterial = mat;
+            var collider = go.AddComponent<MeshCollider>();
+            collider.convex = true;
+            collider.sharedMesh = mesh;
+            Mark(go.transform, kind, standsFor);
+            return go;
         }
 
         /// A trigger marking where air can be, covering a compartment's interior and its doorways.
@@ -145,14 +237,16 @@ namespace Ship.Player.EditorTools
             lamp.range = range;
             lamp.intensity = intensity;
             lamp.color = colour;
+            Mark(lamp, GreyboxKind.Light);
             return lamp;
         }
 
         /// World-space text that turns to face the camera in play. It draws through walls, so a room's
         /// label doubles as a beacon you can steer by from anywhere.
-        public static void Label(string text, Transform parent, Vector3 localPosition, float characterSize, Color colour)
+        public static void Label(string text, Transform parent, Vector3 localPosition, float characterSize, Color colour,
+            float maxDistance = 60f)
         {
-            var go = new GameObject("Label: " + text);
+            var go = new GameObject("Label: " + text.Replace("\n", " "));
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPosition;
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -165,7 +259,10 @@ namespace Ship.Player.EditorTools
             mesh.alignment = TextAlignment.Center;
             mesh.color = colour;
             go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-            go.AddComponent<FaceCamera>();
+            var face = new SerializedObject(go.AddComponent<FaceCamera>());
+            face.FindProperty("maxDistance").floatValue = maxDistance;
+            face.ApplyModifiedPropertiesWithoutUndo();
+            Mark(go.transform, GreyboxKind.Label);
         }
 
         /// The zero-g player: body, camera with a suit lamp, controller, suit and suit HUD, input wired.
@@ -180,7 +277,7 @@ namespace Ship.Player.EditorTools
             camGo.transform.SetParent(player.transform, false);
             camera = camGo.AddComponent<Camera>();
             camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 500f;
+            camera.farClipPlane = 4000f; // far enough to see the whole ship from outside
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Color.black;
             camGo.AddComponent<AudioListener>();
@@ -196,6 +293,7 @@ namespace Ship.Player.EditorTools
 
             var controller = player.AddComponent<ZeroGController>();
             player.AddComponent<SuitLifeSupport>();
+            player.AddComponent<SurveyMode>();
             player.AddComponent<ZeroGHud>();
 
             var so = new SerializedObject(controller);

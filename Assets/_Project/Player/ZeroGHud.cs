@@ -13,7 +13,10 @@ namespace Ship.Player
         {
             _controller = GetComponent<ZeroGController>();
             _suit = GetComponent<SuitLifeSupport>();
+            _survey = GetComponent<SurveyMode>();
         }
+
+        SurveyMode _survey;
 
         void OnGUI()
         {
@@ -34,6 +37,11 @@ namespace Ship.Player
             GUI.Label(new Rect(x, y + 42f, w, 22f), $"<b>THRUSTER</b>{(_controller.IsThrusting ? "  burning" : "")}", label);
             Bar(new Rect(x, y + 66f, w, 12f), _controller.Thruster.Fraction, new Color(1f, 0.6f, 0.2f));
             GUI.Label(new Rect(x, y + 82f, w, 22f), $"Speed {_controller.Speed:0.0} m/s    Deaths {_suit.Deaths}", label);
+
+            if (_survey != null)
+                GUI.Label(new Rect(20f, 12f, 520f, 24f), _survey.On
+                    ? "<color=#FFD060><b>SURVEY MODE</b></color>  unlimited air, fast thruster   [F1] off   [F2] " + (_survey.Outside ? "back inside" : "view from outside")
+                    : "[F1] survey mode   [F2] view from outside", label);
 
             // What the hands can do, under the reticle.
             string hint = null;

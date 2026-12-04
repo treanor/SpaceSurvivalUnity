@@ -1,0 +1,45 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Ship.Player
+{
+    /// A development aid for looking round the greybox ship. F1 toggles unlimited air and a much faster
+    /// thruster and push-off. F2 jumps to a viewpoint outside the hull (turning survey mode on), and
+    /// back to where you were. Not part of the game.
+    [RequireComponent(typeof(ZeroGController), typeof(SuitLifeSupport))]
+    public sealed class SurveyMode : MonoBehaviour
+    {
+        [SerializeField, Min(1f)] float speedScale = 5f;
+        [SerializeField, Min(1f)] float outsideSpeedScale = 20f;
+        [SerializeField] Vector3 outsideViewpoint = new Vector3(-260f, 130f, 520f);
+
+        public bool On { get; private set; }
+        public bool Outside { get; private set; }
+
+        Vector3 _cameFrom;
+
+        void Update()
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return;
+            if (kb.f1Key.wasPressedThisFrame) Set(!On);
+            if (kb.f2Key.wasPressedThisFrame) GoOutside(!Outside);
+        }
+
+        public void Set(bool on)
+        {
+            On = on;
+            GetComponent<ZeroGController>().SpeedScale = !on ? 1f : Outside ? outsideSpeedScale : speedScale;
+            GetComponent<SuitLifeSupport>().Unlimited = on;
+        }
+
+        public void GoOutside(bool outside)
+        {
+            var controller = GetComponent<ZeroGController>();
+            if (outside) _cameFrom = transform.position;
+            Outside = outside;
+            controller.Teleport(outside ? outsideViewpoint : _cameFrom);
+            Set(outside || On);
+        }
+    }
+}

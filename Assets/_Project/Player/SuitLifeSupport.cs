@@ -19,6 +19,8 @@ namespace Ship.Player
         public SuitOxygen Oxygen { get; private set; }
         public bool InAir { get; private set; }
         public int Deaths { get; private set; }
+        /// Development aid (survey mode): the suit and thruster never run down.
+        public bool Unlimited { get; set; }
         /// Seconds since the last death; infinity if there hasn't been one.
         public float SecondsSinceDeath => Deaths == 0 ? float.PositiveInfinity : Time.time - _lastDeathTime;
         public event Action Died;
@@ -57,6 +59,13 @@ namespace Ship.Player
                 InAir = true;
                 _respawn = air.RespawnPosition; // the last good air is where a suffocated player returns
                 break;
+            }
+
+            if (Unlimited)
+            {
+                Oxygen.Refill();
+                _controller.Thruster.RefillFull();
+                return;
             }
 
             Oxygen.Tick(InAir, dt);
