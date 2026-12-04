@@ -119,6 +119,11 @@ namespace Ship.Levels.EditorTools
                     Greybox.Box("Radiator boom", radiators, new Vector3(side * 42f, CentreY + up * 8f, -266f), new Vector3(16f, 2f, 3f), frames, new Vector3(0f, 0f, side * up * 22f), GreyboxKind.Hull, "radiator boom");
                 }
 
+            foreach (float side in new[] { -1f, 1f })
+                foreach (float up in new[] { -1f, 1f })
+                    Greybox.Box("Coolant line", radiators, new Vector3(side * 42f, CentreY + up * 9.4f, -263f), new Vector3(16f, 0.6f, 0.6f), hot,
+                        new Vector3(0f, 0f, side * up * 22f), GreyboxKind.Hull, "coolant line from the radiator headers to a panel");
+
             // Spine, keel and superstructure.
             var upper = Group("Superstructure", hull);
             Greybox.Box("Dorsal spine", upper, new Vector3(0f, MidY + MidHalfHeight + 1.5f, 2f), new Vector3(14f, 5f, 412f), frames, default, GreyboxKind.Hull, "dorsal service spine");
@@ -126,7 +131,14 @@ namespace Ship.Levels.EditorTools
             Tower(upper, plating, glass);
             Greybox.Box("Sensor mast", upper, new Vector3(0f, CentreY + 38f, 306f), new Vector3(1.2f, 16f, 1.2f), frames, default, GreyboxKind.Hull, "sensor mast");
             Greybox.Box("Comms dish", upper, new Vector3(0f, CentreY + 46f, 306f), new Vector3(16f, 1f, 16f), pale, new Vector3(35f, 0f, 0f), GreyboxKind.Hull, "comms dish");
+            Greybox.Box("Debris shield", upper, new Vector3(0f, 4f, 384f), new Vector3(36f, 26f, 1.5f), frames, default, GreyboxKind.Hull, "bow debris shield");
             Greybox.Box("Bow probe", upper, new Vector3(0f, 4f, 402f), new Vector3(1.2f, 1.2f, 40f), frames, default, GreyboxKind.Hull, "bow sensor probe");
+
+            // The lander hangar's roof doors, shut: two rows either side of the spine over bays 2 to 5.
+            for (int bay = 2; bay <= 5; bay++)
+                foreach (float x in new[] { -27f, 27f })
+                    Greybox.Box("Hangar roof door", upper, new Vector3(x, MidY + MidHalfHeight + 0.2f, MidbodyAft + FrameSpacing * (bay + 0.5f)),
+                        new Vector3(34f, 0.5f, 28f), pale, default, GreyboxKind.Hull, "lander hangar roof door");
 
             // The starboard cargo door, shut. The port one stands open: it is a real opening in the hull.
             Greybox.Box("Cargo door starboard", upper, new Vector3(64.2f, 7f, -155.5f), new Vector3(1f, 16f, 29f), pale, default, GreyboxKind.Hull, "outer cargo door");

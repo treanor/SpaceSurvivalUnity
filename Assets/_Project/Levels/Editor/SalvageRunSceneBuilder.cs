@@ -143,7 +143,7 @@ namespace Ship.Levels.EditorTools
             Section("2 Engineering");
             var keelE2 = Span("Keel E2", -3, 3, D, 3, -311, -267, hull, "KEEL · REACTOR");
             var keelE1 = Span("Keel E1", -3, 3, D, 3, -266, -208, hull, "KEEL · ENGINEERING");
-            var trunkE = Span("Service trunk E", -2, 2, TrunkLow, TrunkHigh, -311, -208, hull, "SERVICE TRUNK");
+            var trunkE = Span("Service trunk E", -2, 2, TrunkLow, TrunkHigh, -322, -208, hull, "SERVICE TRUNK");
             var mainReactor = Side("Main reactor", P, 4, 34, D, 20, -309, -277, red, "MAIN REACTOR · COLD");
             var reactorControl = Side("Reactor control", S, 4, 18, D, 3, -309, -294, white, "REACTOR CONTROL");
             var engWorkshop = Side("Engineering workshop", S, 4, 18, D, 3, -293, -277, blue, "ENGINEERING WORKSHOP");
@@ -184,9 +184,12 @@ namespace Ship.Levels.EditorTools
             Section("4 Aft midbody");
             CryoSite("D", keel[0], P, banks, wards, pale, white);
             var pass0 = MidPassage("Passage 0 starboard", keel[0], S, 0, true, "AIRLOCK ACCESS");
-            var cargoControl = Side("Cargo control", S, 4, 20, D, 3, BayAft(0) + 5f, BayFore(0), blue, "CARGO CONTROL");
+            var cargoControl = Side("Cargo control", S, 9, 20, D, 3, BayAft(0) + 5f, BayFore(0), blue, "CARGO CONTROL");
+            var liftAft = LiftCore("Lift shaft A", S, 0);
+            var liftAftMachinery = Side("Lift machinery A", S, 4, 8, D, 1, BayAft(0) + 10f, BayFore(0), grey, "LIFT MACHINERY");
+            Connect(keel[0], liftAft); Connect(keel[0], liftAftMachinery, 2f, 3f);
             var fabrication = Side("Colony fabrication", S, 21, 62, D, 9, BayAft(0) + 5f, BayFore(0), blue, "COLONY FABRICATION");
-            Connect(keel[0], cargoControl); Connect(pass0, fabrication, 4f, 4f);
+            Connect(pass0, cargoControl); Connect(pass0, fabrication, 4f, 4f);
             var hold1 = Side("Cargo hold 1", P, 4, 62, D, 21, BayAft(1), BayFore(2), hull, "CARGO HOLD 1 · COLONY STORES");
             var hold2 = Side("Cargo hold 2", S, 4, 62, D, 21, BayAft(1), BayFore(2), hull, "CARGO HOLD 2 · COLONY STORES");
             Connect(keel[1], hold1, 5f, 5f); Connect(keel[2], hold1, 5f, 5f); Connect(keel[1], hold2, 5f, 5f); Connect(keel[2], hold2, 5f, 5f);
@@ -225,12 +228,11 @@ namespace Ship.Levels.EditorTools
             var partsStore = Side("Parts store", S, 31, 62, D, 3, a6 + 20f, f6, grey, "PARTS STORE", ZoneId.Corridor);
             var lifeSupport = Side("Backup life support", P, 4, 18, D, 3, a6 + 5f, a6 + 19f, green, "BACKUP LIFE SUPPORT", ZoneId.LifeSupport);
             var filterStore = Side("Filter store", P, 9, 18, D, 3, a6 + 20f, f6, grey, "FILTER STORE", ZoneId.LifeSupport);
-            var shaftM = Span("Lift shaft M", -8, -4, -24, 1, a6 + 20f, a6 + 24f, hull, "LIFT", ZoneId.LifeSupport);
+            var shaftM = Span("Lift shaft M", -8, -4, LowerFloor, UpperFloor + 4f, a6 + 20f, a6 + 24f, hull, "LIFT", ZoneId.LifeSupport);
             var liftMachinery = Side("Lift machinery", P, 4, 8, D, 1, a6 + 25f, f6, grey, "LIFT MACHINERY");
-            var lowerBay = Span("Lower bay", -14, -2, -31, -25, a6 + 16f, a6 + 28f, hull, "LOWER BAY", ZoneId.LifeSupport);
             var atmosphereTanks = Side("Atmosphere tanks", P, 19, 62, D, 9, a6 + 5f, f6, green, "ATMOSPHERE TANKS");
             Connect(keel[6], hold); Connect(pass6S, workshop); Connect(pass6S, breach); Connect(workshop, partsStore);
-            Connect(keel[6], lifeSupport); Connect(lifeSupport, filterStore); Connect(keel[6], shaftM); Connect(shaftM, lowerBay);
+            Connect(keel[6], lifeSupport); Connect(lifeSupport, filterStore); Connect(keel[6], shaftM);
             Connect(keel[6], liftMachinery, 2f, 3f); Connect(pass6P, atmosphereTanks, 4f, 4f);
             HullDoor(breach, a6 + 7.5f, a6 + 16.5f, -2.5f, 2.5f); // the hole
 
@@ -243,12 +245,15 @@ namespace Ship.Levels.EditorTools
             var mainLifeSupport = Side("Main life support", P, 4, 62, D, 9, BayAft(10), BayFore(10), green, "MAIN LIFE SUPPORT · OFFLINE");
             CryoSite("B", keel[10], S, banks, wards, pale, white);
             MidPassage("Passage 11 port", keel[11], P, 11, true, "AIRLOCK ACCESS");
-            MidPassage("Passage 11 starboard", keel[11], S, 11, true, "AIRLOCK ACCESS");
+            var pass11S = MidPassage("Passage 11 starboard", keel[11], S, 11, true, "AIRLOCK ACCESS");
             var water = Side("Water reclamation", P, 4, 62, D, 5, BayAft(11) + 5f, BayFore(11), blue, "WATER RECLAMATION");
-            var recycling = Side("Recycling plant", S, 4, 62, D, 5, BayAft(11) + 5f, BayFore(11), grey, "RECYCLING PLANT");
+            var recycling = Side("Recycling plant", S, 9, 62, D, 5, BayAft(11) + 5f, BayFore(11), grey, "RECYCLING PLANT");
+            var liftFore = LiftCore("Lift shaft F", S, 11);
+            var liftForeMachinery = Side("Lift machinery F", S, 4, 8, D, 1, BayAft(11) + 10f, BayFore(11), grey, "LIFT MACHINERY");
+            Connect(keel[11], liftFore); Connect(keel[11], liftForeMachinery, 2f, 3f);
             Connect(keel[7], waterStores, 4f, 4f);
             Connect(keel[8], hydro1, 4f, 4f); Connect(keel[9], hydro1, 4f, 4f); Connect(keel[8], hydro2, 4f, 4f); Connect(keel[9], hydro2, 4f, 4f);
-            Connect(keel[10], mainLifeSupport, 4f, 4f); Connect(keel[11], water, 4f, 4f); Connect(keel[11], recycling, 4f, 4f);
+            Connect(keel[10], mainLifeSupport, 4f, 4f); Connect(keel[11], water, 4f, 4f); Connect(pass11S, recycling, 4f, 4f);
 
             // 7 HABITAT (the neck)
             Section("7 Habitat");
@@ -308,6 +313,143 @@ namespace Ship.Levels.EditorTools
             commandCryo.Openings.Add(new Opening(Face.NegX, 9f, 3.5f, -0.5f, 0f));
             _hullOpenings.Add(new ShipHull.Opening(ShipHull.Surface.TowerPort, 320f, 329f, 32.5f, 36f));
 
+            // 9 THE MIDBODY'S OTHER DECKS. Above the main deck's rooms is air handling, up to the height of
+            //   the tall halls; above that the upper deck: the lander hangar and the mothballed habitat the
+            //   colonists wake into at arrival. Below the crawl spaces is the lower deck: tanks, heavy colony
+            //   cargo and machinery either side of a pipe gallery. Three lifts join the decks.
+            Section("9 Midbody air handling");
+            RoomSpec[] lifts = { liftAft, null, null, null, null, null, shaftM, null, null, null, null, liftFore };
+            var plenums = new Dictionary<(int, float), List<RoomSpec>>();
+            var mainDeck = _rooms.ToArray();
+            for (int k = 0; k < 12; k++)
+                foreach (float side in new[] { P, S })
+                {
+                    float top = D;
+                    foreach (var r in mainDeck)
+                        if (Mathf.Approximately(r.Min.y, D) && r.Centre.x * side > 3.5f && r.Max.z > BayAft(k) && r.Min.z < BayFore(k))
+                            top = Mathf.Max(top, r.Max.y);
+                    if (top > 15f) continue; // a tall hall already reaches the upper deck
+                    plenums[(k, side)] = BaySide("Air handling " + k + SideName(side), side, 62f, top + 1f, UpperFloor - 1f, k, grey, "AIR HANDLING", null, true);
+                }
+            var spine = Span("Service spine", -3, 3, 4, UpperFloor - 1f, BayAft(0), BayFore(11), hull, "SERVICE SPINE");
+            Connect(keel[1], spine, 1.5f, 1.5f); Connect(keel[9], spine, 1.5f, 1.5f);
+
+            Section("10 Upper deck");
+            var hangar = Span("Lander hangar", -46, 46, UpperFloor, 38, BayAft(2), BayFore(5), hull, "LANDER HANGAR");
+            var launchControl = Side("Launch control", S, 47, 54, UpperFloor, 30, BayAft(2), BayFore(5), white, "LAUNCH CONTROL");
+            var landerStores = Side("Lander stores", P, 47, 54, UpperFloor, 30, BayAft(2), BayFore(5), grey, "LANDER STORES");
+            Connect(hangar, launchControl, 4f, 3f); Connect(hangar, landerStores, 4f, 3f);
+            string[] upperNames = { "DORMITORY 1", "DORMITORY 2", null, null, null, null, "DORMITORY 3", "DORMITORY 4", "DORMITORY 5", "DORMITORY 6", "ARRIVAL COMMONS", "ARRIVAL CLINIC + SCHOOL" };
+            var upperKeel = new RoomSpec[12];
+            var dormitories = new List<RoomSpec>();
+            for (int k = 0; k < 12; k++)
+            {
+                bool inHangar = k >= 2 && k <= 5;
+                if (!inHangar)
+                {
+                    upperKeel[k] = Span("Upper keel " + k, -3, 3, UpperFloor, UpperFloor + 4f, BayAft(k), BayFore(k), hull, "UPPER KEEL · ARRIVAL HABITAT");
+                    if (lifts[k] != null) Connect(upperKeel[k], lifts[k]);
+                }
+                foreach (float side in new[] { P, S })
+                {
+                    plenums.TryGetValue((k, side), out var below);
+                    if (inHangar)
+                    {
+                        if (below != null) foreach (var plenum in below) Connect(hangar, plenum, 1.5f, 1.5f);
+                        continue;
+                    }
+                    var rooms = BaySide("Arrival habitat " + k + SideName(side), side, 54f, UpperFloor, 30f, k, k == 10 ? orange : k == 11 ? white : pale,
+                        upperNames[k] + " · MOTHBALLED", upperKeel[k]);
+                    if (k != 10 && k != 11) dormitories.AddRange(rooms);
+                    for (int i = 0; below != null && i < rooms.Count; i++) Connect(rooms[i], below[i], 1.5f, 1.5f); // hatch down to the air handling
+                }
+            }
+            Connect(upperKeel[0], upperKeel[1], 5f, 4f); Connect(upperKeel[1], hangar, 5f, 4f); Connect(hangar, upperKeel[6], 5f, 4f);
+            for (int k = 7; k < 12; k++) Connect(upperKeel[k - 1], upperKeel[k], 5f, 4f);
+            Connect(spine, upperKeel[1], 1.5f, 1.5f); Connect(spine, upperKeel[9], 1.5f, 1.5f);
+
+            Section("11 Lower deck");
+            string[] lowerNames = { "PROPELLANT TANKS", "HEAVY CARGO · PREFAB HABITATS", "HEAVY CARGO · PREFAB HABITATS", "HEAVY CARGO · COLONY REACTORS",
+                "HEAVY CARGO · MINING PLANT", "PUMP HALL", "WASTE PROCESSING", "WATER TANKS", "NUTRIENT TANKS", "NUTRIENT TANKS", "AIR RESERVE TANKS", "WATER TANKS" };
+            var lowerKeel = new RoomSpec[12];
+            var lowerHalls = new List<RoomSpec>();
+            var heavyCargo = new List<RoomSpec>();
+            RoomSpec lowerBay = null;
+            for (int k = 0; k < 12; k++)
+            {
+                lowerKeel[k] = Span("Lower keel " + k, -3, 3, LowerFloor, LowerCeiling, BayAft(k), BayFore(k), hull, "LOWER KEEL · PIPE GALLERY",
+                    k == 6 ? ZoneId.LifeSupport : (ZoneId?)null);
+                if (k > 0) Connect(lowerKeel[k - 1], lowerKeel[k], 5f, 5f);
+                if (k % 2 == 1) Connect(_trunk, lowerKeel[k], 1.5f, 1.5f); // hatch down from the service trunk
+                if (lifts[k] != null) Connect(lowerKeel[k], lifts[k]);
+                foreach (float side in new[] { P, S })
+                {
+                    var tank = Side("Wing tank " + k + SideName(side), side, 47, 62, -18.5f, LowerCeiling, BayAft(k), BayFore(k), blue, "WING TANK").Unlit();
+                    Connect(side > 0f ? _wingStarboard : _wingPort, tank, 1.5f, 1.5f); // reached from the wing crawlway
+                    List<RoomSpec> halls;
+                    if (k == 6 && side == S)
+                    {
+                        // The lower bay of the midships quest sits against the pipe gallery here.
+                        lowerBay = Span("Lower bay", 4, 16, LowerFloor, LowerFloor + 6f, a6 + 16f, a6 + 28f, hull, "LOWER BAY", ZoneId.LifeSupport);
+                        var beyond = Side("Lower hall 6 starboard", S, 17, 46, LowerFloor, LowerCeiling, a6, f6, grey, lowerNames[k]);
+                        Connect(lowerKeel[k], lowerBay); Connect(lowerBay, beyond);
+                        halls = new List<RoomSpec> { beyond };
+                    }
+                    else halls = BaySide("Lower hall " + k + SideName(side), side, 46f, LowerFloor, LowerCeiling, k, k >= 1 && k <= 4 ? grey : blue, lowerNames[k], lowerKeel[k]);
+                    (k >= 1 && k <= 4 ? heavyCargo : lowerHalls).AddRange(halls);
+                }
+            }
+
+            // 12 THE ENDS: what fills the rest of the hull outside the midbody.
+            Section("12 Drive decks");
+            var driveGallery = Span("Lower drive gallery", -3, 3, -26, -4, -391, -323, hull, "LOWER DRIVE GALLERY");
+            var propTankP = Side("Propellant tank port", P, 4, 36, -26, -4, -391, -323, pale, "MAIN PROPELLANT TANK").Unlit();
+            var propTankS = Side("Propellant tank starboard", S, 4, 36, -26, -4, -391, -323, pale, "MAIN PROPELLANT TANK").Unlit();
+            var feedP = Side("Propellant feed port", P, 37, 50, -12.5f, -4, -391, -323, orange, "PROPELLANT FEED").Unlit();
+            var feedS = Side("Propellant feed starboard", S, 37, 50, -12.5f, -4, -391, -323, orange, "PROPELLANT FEED").Unlit();
+            var driveUpper = Span("Engine coolant headers", -36, 36, 30, 42, -391, -335, blue, "ENGINE COOLANT HEADERS");
+            var sideTankP = Side("Reaction mass tank port", P, 37, 50, 6, 28, -391, -335, pale, "REACTION MASS TANK").Unlit();
+            var sideTankS = Side("Reaction mass tank starboard", S, 37, 50, 6, 28, -391, -335, pale, "REACTION MASS TANK").Unlit();
+            var thrustFrame = Span("Thrust structure", -50, 50, 6, 28, -334, -323, grey, "THRUST STRUCTURE").Unlit();
+            Connect(keelD, driveGallery, 1.5f, 1.5f); Connect(driveGallery, trunkE, 2f, 2f); // the trunk now reaches the drive
+            Connect(driveGallery, propTankP, 4f, 4f); Connect(driveGallery, propTankS, 4f, 4f);
+            Connect(pumps, feedP, 1.5f, 1.5f); Connect(injectors, feedS, 1.5f, 1.5f);
+            Connect(driveHall, driveUpper, 3f, 3f); Connect(driveHall, sideTankP, 3f, 3f); Connect(driveHall, sideTankS, 3f, 3f);
+            Connect(fuelFeed, thrustFrame, 1.5f, 1.5f);
+
+            Section("13 Engineering decks");
+            var sump = Span("Coolant sump", -24, 24, -14, LowerCeiling, -309, -223, blue, "COOLANT SUMP + PIPE DECK");
+            var headersP = Side("Radiator headers port", P, 4, 34, 14, 20, -271, -223, blue, "RADIATOR HEADERS");
+            var headersS = Side("Radiator headers starboard", S, 4, 34, 10, 20, -309, -223, blue, "RADIATOR HEADERS");
+            Connect(trunkE, sump, 1.5f, 1.5f); Connect(gravityPlant, headersP, 1.5f, 1.5f); Connect(coolant, headersS, 1.5f, 1.5f);
+
+            Section("14 Habitat decks");
+            var ladderQ = Span("Ladderway Q", -2, 2, 4, 5, 240, 244, hull, null).Unlit();
+            var upperCrew = Span("Upper crew corridor", -3, 3, 6, 10, 227, 291, hull, "CREW DECK 2");
+            var gym = Side("Gymnasium", P, 4, 32, 6, 10, 227, 258, orange, "GYMNASIUM");
+            var crewCabins = Side("Crew cabins 2", P, 4, 32, 6, 10, 259, 291, grey, "CREW CABINS");
+            var recreation = Side("Recreation", S, 4, 32, 6, 10, 227, 258, violet, "RECREATION");
+            var laundry = Side("Laundry and stores", S, 4, 32, 6, 10, 259, 291, grey, "LAUNDRY + STORES");
+            var arboretum = Span("Arboretum", -24, 24, 11, 27, 227, 291, green, "ARBORETUM");
+            var neckTanks = Span("Neck tanks", -23, 23, -12, LowerCeiling, 227, 291, blue, "POTABLE WATER TANKS").Unlit();
+            Connect(keelQ1, ladderQ, 1.5f, 1.5f); Connect(ladderQ, upperCrew, 1.5f, 1.5f);
+            Connect(upperCrew, gym); Connect(upperCrew, crewCabins); Connect(upperCrew, recreation); Connect(upperCrew, laundry);
+            Connect(upperCrew, arboretum, 2f, 2f); Connect(trunkQ, neckTanks, 1.5f, 1.5f);
+
+            Section("15 Command decks and the prow");
+            var astrogation = Span("Astrogation", -36, -3, 8, 19, 301, 339, violet, "ASTROGATION");
+            var sensorProcessing = Span("Sensor processing", 3, 36, 8, 19, 301, 339, violet, "SENSOR PROCESSING");
+            var forwardTanks = Span("Forward tanks", -24, 24, -13, LowerCeiling, 301, 339, blue, "FORWARD TRIM TANKS").Unlit();
+            var prowCrawl = Span("Prow crawlway", -1.5f, 1.5f, D, -0.5f, 340, 364, hull, "PROW CRAWLWAY");
+            var sensorBay = Span("Sensor array bay", -6, 6, D, 3, 365, 378, violet, "FORWARD SENSOR ARRAY");
+            Connect(liftB, astrogation); Connect(liftB, sensorProcessing); Connect(trunkK, forwardTanks, 1.5f, 1.5f);
+            Connect(operations, prowCrawl, 2f, 2f); Connect(prowCrawl, sensorBay, 2f, 2f);
+
+            // Hatches down into the wing crawlways from the rooms along each flank.
+            var flankRooms = new List<RoomSpec>(wards) { evaPrep, fabrication, colonyStores, batteryHall, atmosphereTanks, hold1, hold2, hydro1, hydro2,
+                mainLifeSupport, water, recycling, vehicleBay, cryoPlant, waterStores };
+            foreach (var room in flankRooms) Connect(room, room.Centre.x > 0f ? _wingStarboard : _wingPort, 1.5f, 1.5f);
+
             FitReport = CheckFit();
             BuildRooms();
 
@@ -363,7 +505,7 @@ namespace Ship.Levels.EditorTools
                         }
                 }
             }
-            Console("Cargo console", cargoControl, 7.4f, 0f, 3f, white, "cargo control console");
+            Console("Cargo console", cargoControl, 4.9f, 0f, 3f, white, "cargo control console");
             for (int i = -1; i <= 1; i++)
             {
                 OnFloor("Fabricator line " + (i + 2), fabrication, i * 12f, 2f, new Vector3(8f, 6f, 8f), pale, "colony fabrication line");
@@ -441,7 +583,22 @@ namespace Ship.Levels.EditorTools
             OnFloor("Core chiller", aiCooling, 0f, 0f, new Vector3(4f, 4f, 10f), pale, "AI core chiller");
             Console("Comms console", comms, 0f, 5.9f, 10f, white, "comms and sensor consoles");
             OnFloor("Schematic table", operations, 0f, 0f, new Vector3(5f, 1f, 3.5f), blue, "ship schematic table (home base)", GreyboxKind.Fixture);
-            OnFloor("Operations consoles", operations, 0f, 8.9f, new Vector3(14f, 1.4f, 0.6f), white, "operations and astrogation consoles", GreyboxKind.Fixture);
+            foreach (float x in new[] { -7f, 7f })
+                OnFloor("Operations consoles", operations, x, 8.9f, new Vector3(8f, 1.4f, 0.6f), white, "operations consoles", GreyboxKind.Fixture);
+            // The ends
+            foreach (var tank in new[] { propTankP, propTankS })
+                foreach (float z in new[] { -17f, 17f })
+                    OnFloor("Propellant tank", tank, 1f, z, new Vector3(24f, 18f, 28f), white, "main propellant tank");
+            OnFloor("Coolant header", driveUpper, 0f, 0f, new Vector3(60f, 4f, 6f), pale, "engine coolant header");
+            OnFloor("Sump tank aft", sump, 0f, -22f, new Vector3(30f, 4f, 24f), pale, "coolant sump tank");
+            OnFloor("Sump tank fore", sump, 0f, 22f, new Vector3(30f, 4f, 24f), pale, "coolant sump tank");
+            OnFloor("Radiator header pipe", headersP, -2f, 0f, new Vector3(26f, 2f, 2f), orange, "coolant line to the port radiators", GreyboxKind.Fixture, 1f);
+            OnFloor("Radiator header pipe", headersS, 2f, 0f, new Vector3(26f, 2f, 2f), orange, "coolant line to the starboard radiators", GreyboxKind.Fixture, 1f);
+            for (int i = 0; i < 6; i++)
+                OnFloor("Tree bed " + (i + 1), arboretum, i % 2 == 0 ? -12f : 12f, -24f + (i / 2) * 24f, new Vector3(14f, 8f, 14f), yellow, "planted bed with trees");
+            OnFloor("Astrogation table", astrogation, -4f, 0f, new Vector3(6f, 1f, 6f), blue, "astrogation plot table", GreyboxKind.Fixture);
+            OnFloor("Sensor racks", sensorProcessing, 4f, 0f, new Vector3(4f, 6f, 20f), grey, "sensor processing racks");
+            OnFloor("Sensor array", sensorBay, 0f, 2f, new Vector3(6f, 4f, 6f), white, "forward sensor array (to be serviced)");
             for (int i = 0; i < 4; i++)
                 OnFloor("Officer's bunk " + (i + 1), officers, -8f, -6.6f + i * 4.4f, new Vector3(2.4f, 0.9f, 1.2f), pale, "officer's bunk", GreyboxKind.Fixture);
             OnFloor("Captain's gig", gigBay, 2f, 1.5f, new Vector3(8f, 4f, 12f), white, "the captain's gig (small craft)", lift: 1f);
@@ -456,6 +613,29 @@ namespace Ship.Levels.EditorTools
                     white, "destroyed command-crew cryo pod", GreyboxKind.Prop, new Vector3(15f * i, 20f + 25f * i, 10f * i));
             Greybox.Lamp(commandCryo.Built, new Vector3(-11f, 4f, 0f), 40f, 220f, new Color(1f, 0.97f, 0.9f)).name = "Sunlight";
             OnFloor("Ready room desk", readyRoom, 2f, 0f, new Vector3(1.5f, 1f, 4f), grey, "captain's desk", GreyboxKind.Fixture);
+
+            // Upper deck: landers, bunk blocks; lower deck: tanks and heavy cargo either side of the way in
+            foreach (float x in new[] { -24f, 24f })
+                foreach (float z in new[] { -52.5f, -17.5f, 17.5f, 52.5f })
+                    OnFloor("Lander", hangar, x, z, new Vector3(16f, 8f, 24f), white, "colony lander", lift: 1f);
+            Console("Launch console", launchControl, 2.9f, 0f, 8f, white, "launch control consoles");
+            foreach (var room in dormitories)
+                foreach (float sign in new[] { -1f, 1f })
+                    OnFloor("Bunk block", room, 0f, sign * room.Size.z / 4f, new Vector3(room.Size.x - 10f, 6f, room.Size.z / 2f - 5f), pale, "three tiers of bunks (mothballed)");
+            foreach (var room in lowerHalls)
+                foreach (float sign in new[] { -1f, 1f })
+                    OnFloor("Tank", room, 0f, sign * room.Size.z / 4f, new Vector3(room.Size.x - 10f, 18f, room.Size.z / 2f - 5f), pale, "bulk tank");
+            foreach (var room in heavyCargo)
+                foreach (float sign in new[] { -1f, 1f })
+                    OnFloor("Heavy cargo", room, 0f, sign * room.Size.z / 4f, new Vector3(room.Size.x - 12f, 12f, room.Size.z / 2f - 6f), orange, "heavy colony cargo");
+            foreach (var list in plenums.Values)
+                foreach (var room in list)
+                    OnFloor("Main duct", room, 0f, 0f, new Vector3(room.Size.x - 4f, 3f, 3f), pale, "air handling duct", GreyboxKind.Fixture, 1f);
+            OnFloor("Lift winch A", liftAftMachinery, 0f, 2f, new Vector3(2f, 2f, 3f), orange, "lift winch");
+            OnFloor("Lift winch F", liftForeMachinery, 0f, 2f, new Vector3(2f, 2f, 3f), orange, "lift winch");
+            Prop("Pipe run", spine, new Vector3(2.7f, 0f, 0f), new Vector3(0.3f, 0.3f, spine.Size.z), orange, "service pipe run", GreyboxKind.Fixture);
+            foreach (var gallery in lowerKeel)
+                Prop("Pipe run", gallery, new Vector3(2.5f, 4f, 0f), new Vector3(0.6f, 0.6f, gallery.Size.z), orange, "main pipe run", GreyboxKind.Fixture);
 
             // Crawl spaces: a pipe run to follow
             foreach (var crawl in new[] { trunkE, _trunk, trunkQ, trunkK, _wingPort, _wingStarboard })
@@ -516,7 +696,7 @@ namespace Ship.Levels.EditorTools
             Set(player.AddComponent<InteractionPromptHud>(), ("interactor", interactor));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log("[SalvageRunSceneBuilder] Built " + ScenePath); BuildStamp = "T1796420140645";
+            Debug.Log("[SalvageRunSceneBuilder] Built " + ScenePath); BuildStamp = "E1796422816661";
         }
 
         const uint DefaultLayer = 1u, HullLayer = 2u; // rendering layers: lamps light Default, the sun lights Hull
@@ -555,6 +735,42 @@ namespace Ship.Levels.EditorTools
         }
 
         const float TrunkLow = -6.5f, TrunkHigh = -4f; // the crawl spaces under the main deck
+        const float UpperFloor = 22f;                  // the midbody's upper deck, above the tall halls
+        const float LowerFloor = -34f, LowerCeiling = -7.5f; // the midbody's lower deck, under the crawl spaces
+
+        static string SideName(float side) => side > 0f ? " starboard" : " port";
+
+        /// Where a lift core starts along the ship in a midbody bay on this side (NaN: none there).
+        static float LiftAt(int bay, float side)
+            => (bay == 0 || bay == 11) && side > 0f ? BayAft(bay) + 5f : bay == 6 && side < 0f ? BayAft(6) + 20f : float.NaN;
+
+        /// A lift core: a shaft against the keel from the lower deck to the upper deck.
+        static RoomSpec LiftCore(string name, float side, int bay)
+            => Side(name, side, 4f, 8f, LowerFloor, UpperFloor + 4f, LiftAt(bay, side), LiftAt(bay, side) + 4f, _passageMat, "LIFT");
+
+        /// A compartment filling one side of a midbody bay from the keel outboard, on a deck other than the
+        /// main one. Where a lift core stands in the bay it is built as the parts fore and aft of the core.
+        static List<RoomSpec> BaySide(string name, float side, float outboard, float y0, float y1, int bay, Material mat, string label,
+            RoomSpec keel, bool unlit = false)
+        {
+            float aft = BayAft(bay), fore = BayFore(bay), lift = LiftAt(bay, side);
+            var spans = new List<(float z0, float z1)>();
+            if (float.IsNaN(lift)) spans.Add((aft, fore));
+            else
+            {
+                if (lift - 1f - aft >= 6f) spans.Add((aft, lift - 1f));
+                if (fore - (lift + 5f) >= 6f) spans.Add((lift + 5f, fore));
+            }
+            var rooms = new List<RoomSpec>();
+            foreach (var (z0, z1) in spans)
+            {
+                var room = Side(name + (spans.Count > 1 ? " " + (char)('a' + rooms.Count) : ""), side, 4f, outboard, y0, y1, z0, z1, mat, label);
+                if (unlit) room.Unlit();
+                if (keel != null) Connect(keel, room, 4f, 4f);
+                rooms.Add(room);
+            }
+            return rooms;
+        }
         public static string FitReport = "";
         static readonly List<ShipHull.Opening> _hullOpenings = new List<ShipHull.Opening>();
         static RoomSpec _trunk, _wingPort, _wingStarboard;
@@ -668,7 +884,9 @@ namespace Ship.Levels.EditorTools
             public readonly List<Opening> Openings = new List<Opening>();
             public Vector3 Centre => (Min + Max) / 2f;
             public Vector3 Size => Max - Min;
+            public bool Dark;         // no lamps of its own: tanks and ducts
             public RoomSpec Breach() { Breached = true; return this; }
+            public RoomSpec Unlit() { Dark = true; return this; }
         }
 
         static void Section(string name)
@@ -729,7 +947,7 @@ namespace Ship.Levels.EditorTools
                 spec.Built = room;
 
                 var lamps = new List<Object>();
-                if (!spec.Breached)
+                if (!spec.Breached && !spec.Dark)
                 {
                     int axis = size.x >= size.y && size.x >= size.z ? 0 : size.z >= size.y ? 2 : 1;
                     float length = size[axis], widest = Mathf.Max(size.x, size.y, size.z);

@@ -71,7 +71,7 @@ namespace Ship.Player.EditorTools
         /// Renders a cut-away drawing of the greybox between two z positions: a deck plan (looking down
         /// from just above the keel line, bow to the right, port up) or a side view (looking to port from
         /// the centreline, bow to the right).
-        public static string SaveView(string path, bool side, float zMin, float zMax, float pixelsPerMetre)
+        public static string SaveView(string path, bool side, float zMin, float zMax, float pixelsPerMetre, float cut = 0.5f)
         {
             var renderers = Parts().Select(p => p.GetComponent<MeshRenderer>()).Where(r => r != null && r.GetComponent<TextMesh>() == null).ToArray();
             if (renderers.Length == 0) return "nothing to draw";
@@ -90,7 +90,6 @@ namespace Ship.Player.EditorTools
             cam.farClipPlane = 400f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
-            const float cut = 0.5f;
             float zMid = (zMin + zMax) / 2f, vMid = (vMin + vMax) / 2f;
             if (side) { camGo.transform.position = new Vector3(cut, vMid, zMid); camGo.transform.rotation = Quaternion.LookRotation(Vector3.left, Vector3.up); }
             else { camGo.transform.position = new Vector3(vMid, cut, zMid); camGo.transform.rotation = Quaternion.LookRotation(Vector3.down, Vector3.left); }
@@ -110,7 +109,9 @@ namespace Ship.Player.EditorTools
             {
                 var p = t.transform.position;
                 var roomCentre = t.transform.parent != null ? t.transform.parent.position : p;
-                bool show = side ? Mathf.Abs(roomCentre.x) < 3.5f : Mathf.Abs(roomCentre.y) < 3.5f; // only rooms the cut passes through
+                var room = t.transform.parent != null ? t.transform.parent.GetComponent<Collider>() : null;
+                float half = side ? 3.5f : Mathf.Max(3.5f, t.transform.localPosition.y + 1f); // the label hangs under the ceiling
+                bool show = side ? Mathf.Abs(roomCentre.x) < 3.5f : Mathf.Abs(roomCentre.y - cut) < half; // only rooms the cut passes through
                 t.GetComponent<Renderer>().enabled = show;
                 t.transform.position = side ? new Vector3(cut - 0.3f, roomCentre.y, p.z) : new Vector3(p.x, cut - 0.3f, p.z);
                 t.transform.rotation = camGo.transform.rotation;

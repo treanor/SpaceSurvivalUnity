@@ -39,15 +39,16 @@ namespace Ship.Player
             GUI.Label(new Rect(x, y + 82f, w, 22f), $"Speed {_controller.Speed:0.0} m/s    Deaths {_suit.Deaths}", label);
 
             if (_survey != null)
-                GUI.Label(new Rect(20f, 12f, 520f, 24f), _survey.On
-                    ? "<color=#FFD060><b>SURVEY MODE</b></color>  unlimited air, fast thruster   [F1] off   [F2] " + (_survey.Outside ? "back inside" : "view from outside")
-                    : "[F1] survey mode   [F2] view from outside", label);
+                GUI.Label(new Rect(20f, 12f, 760f, 24f), _survey.On
+                    ? "<color=#FFD060><b>SURVEY MODE</b></color>  unlimited air, fast thruster   [F1] off   [F2] " + (_survey.Outside ? "back inside" : "view from outside") + (_controller.Walking ? "   GRAVITY ON [F3]" : "   [F3] gravity")
+                    : _controller.Walking ? "<color=#FFD060><b>GRAVITY ON</b></color>  [WASD] walk  [Shift] run  [Space] jump   [F3] off"
+                    : "[F1] survey mode   [F2] view from outside   [F3] gravity", label);
 
             // What the hands can do, under the reticle.
             string hint = null;
             if (_controller.State == ZeroGState.Gripping)
                 hint = "HOLDING   [WASD] crawl   hold [Space] to charge a push, release to launch";
-            else if (_controller.SurfaceInReach)
+            else if (_controller.SurfaceInReach && !_controller.Walking)
                 hint = "hold [Shift] to grab";
             if (hint != null) GUI.Label(new Rect(cx - 320f, cy + 52f, 640f, 24f), hint, centred); // below the interaction prompt
 

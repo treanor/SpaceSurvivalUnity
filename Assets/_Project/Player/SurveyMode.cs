@@ -5,7 +5,7 @@ namespace Ship.Player
 {
     /// A development aid for looking round the greybox ship. F1 toggles unlimited air and a much faster
     /// thruster and push-off. F2 jumps to a viewpoint outside the hull (turning survey mode on), and
-    /// back to where you were. Not part of the game.
+    /// back to where you were. F3 toggles walking under gravity. Not part of the game.
     [RequireComponent(typeof(ZeroGController), typeof(SuitLifeSupport))]
     public sealed class SurveyMode : MonoBehaviour
     {
@@ -24,6 +24,7 @@ namespace Ship.Player
             if (kb == null) return;
             if (kb.f1Key.wasPressedThisFrame) Set(!On);
             if (kb.f2Key.wasPressedThisFrame) GoOutside(!Outside);
+            if (kb.f3Key.wasPressedThisFrame) SetWalking(!Walking);
         }
 
         public void Set(bool on)
@@ -33,9 +34,20 @@ namespace Ship.Player
             GetComponent<SuitLifeSupport>().Unlimited = on;
         }
 
+        public bool Walking => GetComponent<ZeroGController>().Walking;
+
+        /// Walking under gravity, with unlimited air so you can look round at leisure.
+        public void SetWalking(bool walking)
+        {
+            if (walking && Outside) return; // nothing to stand on out there
+            GetComponent<ZeroGController>().Walking = walking;
+            GetComponent<SuitLifeSupport>().Unlimited = walking || On;
+        }
+
         public void GoOutside(bool outside)
         {
             var controller = GetComponent<ZeroGController>();
+            if (outside) controller.Walking = false;
             if (outside) _cameFrom = transform.position;
             Outside = outside;
             controller.Teleport(outside ? outsideViewpoint : _cameFrom);

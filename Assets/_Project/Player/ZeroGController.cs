@@ -52,6 +52,13 @@ namespace Ship.Player
         [SerializeField, Min(0f)] float thrusterMaxSpeed = 3f;
         [SerializeField, Min(0.1f)] float thrusterSeconds = 8f;
 
+        [Header("Walking (a test aid: pretend the gravity plant works)")]
+        [SerializeField, Min(0f)] float walkSpeed = 4.5f;
+        [SerializeField, Min(1f)] float sprintMultiplier = 2.5f;
+        [SerializeField, Min(0.5f)] float eyeHeight = 1.7f;
+        [SerializeField, Min(0f)] float jumpSpeed = 4.5f;
+        [SerializeField, Min(0f)] float gravity = 9.81f;
+
         [Header("Drift")]
         [SerializeField, Min(0f)] float dampingPerSecond = 0.03f;
 
@@ -64,6 +71,14 @@ namespace Ship.Player
         public float Speed => _body != null ? _body.linearVelocity.magnitude : 0f;
         /// Multiplies thruster and push-off speed. 1 in play; survey mode raises it.
         public float SpeedScale { get; set; } = 1f;
+        /// Test aid: walk under gravity instead of floating. Move to walk, grab to run, push to jump.
+        public bool Walking
+        {
+            get => _walking;
+            set { _walking = value; Release(); }
+        }
+        public bool Grounded { get; private set; }
+        bool _walking;
 
         Rigidbody _body;
         SphereCollider _collider;
@@ -175,6 +190,8 @@ namespace Ship.Player
 
         void FixedUpdate()
         {
+            if (_walking) { Walk(); return; }
+
             bool surface = TryFindSurface(out var normal, out float distance);
             SurfaceInReach = surface;
             IsThrusting = false;
@@ -198,6 +215,27 @@ namespace Ship.Player
 
             if (!_grabHeld) _needFreshGrab = false;
             _launchRequested = false;
+        }
+
+        /// Walking: the body is the head; a cast straight down holds it at eye height above the floor.
+        void Walk()
+        {
+            SurfaceInReach = false;
+            IsThrusting = false;
+            var forward = Vector3.ProjectOnPlane(ViewForward, Vector3.up).normalized;
+            var right = Vector3.ProjectOnPlane(ViewRight, Vector3.up).normalized;
+            var wish = Vector3.ClampMagnitude(right * _move.x + forward * _move.y, 1f) * (walkSpeed * (_grabHeld ? sprintMultiplier : 1f));
+
+            float vy = _body.linearVelocity.y;
+            float probe = _collider.radius * 0.9f;
+            Grounded = Physics.SphereCast(_body.position, probe, Vector3.down, out var hit, eyeHeight - probe + 0.25f, ~0, QueryTriggerInteraction.Ignore);
+            if (Grounded && vy <= 0.1f)
+            {
+                vy = (eyeHeight - (hit.distance + probe)) * 12f; // ease to standing height: steps up and down small ledges
+                if (_vertical > 0f) vy = jumpSpeed;
+            }
+            else vy -= gravity * Time.fixedDeltaTime;
+            _body.linearVelocity = new Vector3(wish.x, vy, wish.z);
         }
 
         void Crawl(Vector3 normal, float distance)

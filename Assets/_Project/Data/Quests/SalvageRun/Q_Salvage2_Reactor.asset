@@ -17,11 +17,11 @@ MonoBehaviour:
   questDescription: Restart the Reactor
   offerLine: Good. The auxiliary reactor is back aft, across the keel from the bay you woke in, port side. Fit the cell before the sleepers' air goes bad.
   objectives:
-  - rid: 3174284676686938275
+  - rid: 3174284676686938283
   references:
     version: 2
     RefIds:
-    - rid: 3174284676686938275
+    - rid: 3174284676686938283
       type: {class: RestoreObjective, ns: Ship, asm: Ship.Game}
       data:
         description: Install the power cell in the reactor
