@@ -44,7 +44,7 @@ This project is intended to be driven through **MCP for Unity** (tools prefixed 
 
 Game code lives under `Assets/_Project/<System>/`, **each system in its own asmdef**, root namespace TBD (placeholder `Ship.*` — e.g. `Ship.Systems`, `Ship.Player`). A new asmdef must explicitly reference what it uses (`Obvious.Soap`, `Unity.InputSystem`, sibling assemblies). Keep the dependency graph one-directional and honest. Vendored Soap carries its own asmdef.
 
-Current assemblies: Ship.Systems (engine-free sim), Ship.Game (MonoBehaviour seams, quests, interaction), Ship.Game.Editor (inspector tooling), Ship.Player (0-g controller, suit air clock), Ship.Player.Editor (greybox kit + zero-g test-scene builder), Ship.Levels.Editor (level builders that combine Game and Player), plus an EditMode test asmdef for Systems, Game and Player.
+Current assemblies: Ship.Systems (engine-free sim), Ship.Game (MonoBehaviour seams, quests, interaction), Ship.Game.Editor (inspector tooling), Ship.Player (0-g controller, suit air clock), Ship.Player.Editor (greybox kit for code-built scenes), Ship.Levels.Editor (level builders that combine Game and Player), plus an EditMode test asmdef for Systems, Game and Player.
 
 ## Coding guidelines
 
