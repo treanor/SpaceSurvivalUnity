@@ -72,6 +72,30 @@ namespace Ship.Systems
                 O2Reserve = Clamp01(O2Reserve + _reserveRefillRate * dt);
         }
 
+        /// Decompress a zone: its air is gone at once (a breach, or a section never repressurised).
+        public void Vent(ZoneId z)
+        {
+            if (!_o2.ContainsKey(z)) return;
+            _o2[z] = 0.0;
+            _co2[z] = 0.0;
+        }
+
+        /// Let the ship choose which zones to maintain: as many as the output can keep GAINING air
+        /// (each by at least minNetGainPerZone per second), taken in priority order. The first zone is
+        /// always maintained, even when the output can't sustain it. Zones not listed are not maintained.
+        public void RouteByPriority(IReadOnlyList<ZoneId> priority, float lifeSupportOutput, float minNetGainPerZone)
+        {
+            if (priority == null || priority.Count == 0) return;
+            int count = 1;
+            for (int n = priority.Count; n > 1; n--)
+            {
+                if (lifeSupportOutput / n * _o2GenPerOutput - _o2ConsumptionPerZone >= minNetGainPerZone) { count = n; break; }
+            }
+            for (int i = 0; i < _zones.Length; i++) _maintain[_zones[i]] = false;
+            for (int i = 0; i < count; i++)
+                if (_maintain.ContainsKey(priority[i])) _maintain[priority[i]] = true;
+        }
+
         public void FloodZone(ZoneId z)
         {
             if (!_o2.ContainsKey(z)) return;

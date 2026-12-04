@@ -15,13 +15,13 @@ MonoBehaviour:
   questID: salvage_reactor
   questName: Restart the Reactor
   questDescription: Restart the Reactor
-  offerLine: Good. The reactor is the red room, on your left as you left the cryo bay. Fit the cell before the sleepers' air goes bad.
+  offerLine: Good. The reactor room is off the corridor between here and the hold, port side. Fit the cell before the sleepers' air goes bad.
   objectives:
-  - rid: 3174284676686938202
+  - rid: 3174284676686938210
   references:
     version: 2
     RefIds:
-    - rid: 3174284676686938202
+    - rid: 3174284676686938210
       type: {class: RestoreObjective, ns: Ship, asm: Ship.Game}
       data:
         description: Install the power cell in the reactor

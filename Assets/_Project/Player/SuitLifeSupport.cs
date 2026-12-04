@@ -17,13 +17,13 @@ namespace Ship.Player
         [SerializeField, Min(0.1f)] float thrusterRefillSeconds = 4f;
 
         public SuitOxygen Oxygen { get; private set; }
-        public bool InAir => _air.Count > 0;
+        public bool InAir { get; private set; }
         public int Deaths { get; private set; }
         /// Seconds since the last death; infinity if there hasn't been one.
         public float SecondsSinceDeath => Deaths == 0 ? float.PositiveInfinity : Time.time - _lastDeathTime;
         public event Action Died;
 
-        readonly HashSet<AirVolume> _air = new HashSet<AirVolume>();
+        readonly HashSet<AirVolume> _air = new HashSet<AirVolume>(); // volumes we are inside, breathable or not
         ZeroGController _controller;
         Vector3 _respawn;
         float _lastDeathTime;
@@ -37,7 +37,7 @@ namespace Ship.Player
 
         void OnTriggerEnter(Collider other)
         {
-            if (other.TryGetComponent(out AirVolume air) && _air.Add(air)) _respawn = air.RespawnPosition;
+            if (other.TryGetComponent(out AirVolume air)) _air.Add(air);
         }
 
         void OnTriggerExit(Collider other)
@@ -48,6 +48,17 @@ namespace Ship.Player
         void Update()
         {
             float dt = Time.deltaTime;
+
+            // Being inside a volume isn't enough: its air has to be breathable right now.
+            InAir = false;
+            foreach (var air in _air)
+            {
+                if (air == null || !air.Breathable) continue;
+                InAir = true;
+                _respawn = air.RespawnPosition; // the last good air is where a suffocated player returns
+                break;
+            }
+
             Oxygen.Tick(InAir, dt);
             if (InAir)
             {

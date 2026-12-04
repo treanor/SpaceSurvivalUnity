@@ -24,6 +24,15 @@ namespace Ship
         [SerializeField] AtmosphereDefinition atmosphereDef;
         [SerializeField] CryoBayDefinition cryoBay;
 
+        [Header("Atmosphere at start / routing")]
+        [Tooltip("Zones with no air at the start (decompressed).")]
+        [SerializeField] ZoneId[] ventedAtStart = new ZoneId[0];
+        [Tooltip("If set, the ship routes air by priority: it maintains as many of these zones, in order, as life " +
+                 "support can keep gaining air. Empty = every zone is maintained unless switched off by hand.")]
+        [SerializeField] ZoneId[] airPriority = new ZoneId[0];
+        [Tooltip("O2 per second a zone must still gain for the ship to take it on.")]
+        [SerializeField, Min(0f)] float airMinNetGain = 0.01f;
+
         [Header("Spreading fault")]
         [SerializeField] SpreadingFaultDefinition spreadingFault;
         [SerializeField] PlayerExposureDefinition exposureDef;
@@ -68,6 +77,15 @@ namespace Ship
             Simulation = new ShipSimulation(systems, reactorControl, thermal, atmosphere, cryo, ZoneId.CryoBay,
                 ShipMap.Default(), fault, spreadingFault.systemFaultDecayPerSecond);
             Exposure = new PlayerExposure(exposureDef.riseRate, exposureDef.ventRate);
+
+            foreach (var zone in ventedAtStart) atmosphere.Vent(zone);
+            RouteAir();
+        }
+
+        void RouteAir()
+        {
+            if (airPriority.Length > 0)
+                Simulation.Atmosphere.RouteByPriority(airPriority, Simulation.LifeSupportOutput, airMinNetGain);
         }
 
         bool HasAllDefinitions()
@@ -108,6 +126,7 @@ namespace Ship
                 _seeded = true;
             }
 
+            RouteAir();
             Simulation.Tick(dt);
             Exposure.Tick(Simulation.Fault.IsFaulted(CurrentZone), dt);
 

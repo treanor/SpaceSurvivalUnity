@@ -5,8 +5,27 @@ using UnityEngine.InputSystem;
 
 namespace Ship.Player.EditorTools
 {
-    /// Shared pieces for the code-built greybox scenes: boxes, air-filled rooms, the zero-g player,
-    /// labels and the harsh space lighting. Scene builders compose these.
+    /// Which wall of a compartment. In-plane coordinates for openings: X walls use (z, y),
+    /// Y walls (floor/ceiling) use (x, z), Z walls use (x, y).
+    public enum Face { NegX, PosX, NegY, PosY, NegZ, PosZ }
+
+    /// A rectangular hole in one wall of a compartment (at most one per wall).
+    public readonly struct Opening
+    {
+        public readonly Face Face;
+        public readonly Vector2 Offset;
+        public readonly Vector2 Size;
+
+        public Opening(Face face, float width = 3f, float height = 3f, float offsetU = 0f, float offsetV = 0f)
+        {
+            Face = face;
+            Size = new Vector2(width, height);
+            Offset = new Vector2(offsetU, offsetV);
+        }
+    }
+
+    /// Shared pieces for the code-built greybox scenes: boxes, hollow compartments with doorways, air,
+    /// lamps, labels and the zero-g player. Scene builders compose these.
     public static class Greybox
     {
         public const float Wall = 0.5f;
@@ -29,17 +48,12 @@ namespace Ship.Player.EditorTools
             return reference;
         }
 
-        /// Black sky, dim flat ambient, one hard sun.
-        public static void SpaceLighting()
+        /// Black sky and almost no ambient light: inside a dead ship, only lamps light anything.
+        public static void DarkAmbient()
         {
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.10f, 0.11f, 0.14f);
-
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 1.3f;
-            sun.transform.rotation = Quaternion.Euler(35f, -40f, 0f);
+            RenderSettings.ambientLight = new Color(0.035f, 0.04f, 0.05f);
         }
 
         /// A static cube. Centre and rotation are local to the parent.
@@ -57,45 +71,81 @@ namespace Ship.Player.EditorTools
             return go;
         }
 
-        /// A hollow box room filled with air, with a 3x3 doorway in its local +z wall. Yaw turns the
-        /// whole room, so yaw 180 puts the door on -z. Returns the room root; children use local coords.
-        public static Transform Room(string name, Transform parent, Vector3 centre, Vector3 size, float yaw, Material mat)
+        /// A hollow box: six walls outside the given interior, each with at most one rectangular opening.
+        /// An opening as large as its wall leaves that wall out. Two compartments whose walls touch, with
+        /// matching openings, make a doorway one metre deep.
+        public static Transform Compartment(string name, Transform parent, Vector3 centre, Vector3 interior,
+            Material mat, params Opening[] openings)
         {
             var room = new GameObject(name).transform;
             room.SetParent(parent, false);
             room.localPosition = centre;
-            room.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            float w = size.x, h = size.y, d = size.z, t = Wall;
-            const float doorW = 3f, doorH = 3f;
+            foreach (Face face in System.Enum.GetValues(typeof(Face)))
+            {
+                Opening? opening = null;
+                foreach (var o in openings) if (o.Face == face) opening = o;
+                BuildWall(room, face, interior, mat, opening);
+            }
+            return room;
+        }
 
-            Box("Floor", room, new Vector3(0f, -(h + t) / 2f, 0f), new Vector3(w + 2f * t, t, d + 2f * t), mat);
-            Box("Ceiling", room, new Vector3(0f, (h + t) / 2f, 0f), new Vector3(w + 2f * t, t, d + 2f * t), mat);
-            Box("Wall -X", room, new Vector3(-(w + t) / 2f, 0f, 0f), new Vector3(t, h, d + 2f * t), mat);
-            Box("Wall +X", room, new Vector3((w + t) / 2f, 0f, 0f), new Vector3(t, h, d + 2f * t), mat);
-            Box("Back wall", room, new Vector3(0f, 0f, -(d + t) / 2f), new Vector3(w, h, t), mat);
+        static void BuildWall(Transform room, Face face, Vector3 interior, Material mat, Opening? opening)
+        {
+            float w = interior.x, h = interior.y, d = interior.z, t = Wall;
+            int axis = (int)face / 2;                    // 0 = x, 1 = y, 2 = z
+            float sign = (int)face % 2 == 0 ? -1f : 1f;
+            // The wall's size along its two in-plane axes (u, v). Floors and ceilings overlap the side
+            // walls and the side walls overlap the end walls, so the corners are closed.
+            Vector2 span = axis == 0 ? new Vector2(d + 2f * t, h)
+                         : axis == 1 ? new Vector2(w + 2f * t, d + 2f * t)
+                         : new Vector2(w, h);
+            float along = sign * ((axis == 0 ? w : axis == 1 ? h : d) / 2f + t / 2f);
 
-            float z = (d + t) / 2f;
-            float sideW = (w - doorW) / 2f, capH = (h - doorH) / 2f;
-            Box("Door wall L", room, new Vector3(-(doorW + sideW) / 2f, 0f, z), new Vector3(sideW, h, t), mat);
-            Box("Door wall R", room, new Vector3((doorW + sideW) / 2f, 0f, z), new Vector3(sideW, h, t), mat);
-            Box("Door wall top", room, new Vector3(0f, (doorH + capH) / 2f, z), new Vector3(doorW, capH, t), mat);
-            Box("Door wall bottom", room, new Vector3(0f, -(doorH + capH) / 2f, z), new Vector3(doorW, capH, t), mat);
+            void Piece(string suffix, float u0, float u1, float v0, float v1)
+            {
+                float su = u1 - u0, sv = v1 - v0;
+                if (su < 0.01f || sv < 0.01f) return;
+                float cu = (u0 + u1) / 2f, cv = (v0 + v1) / 2f;
+                Vector3 c, s;
+                if (axis == 0) { c = new Vector3(along, cv, cu); s = new Vector3(t, sv, su); }
+                else if (axis == 1) { c = new Vector3(cu, along, cv); s = new Vector3(su, t, sv); }
+                else { c = new Vector3(cu, cv, along); s = new Vector3(su, sv, t); }
+                Box("Wall " + face + suffix, room, c, s, mat);
+            }
 
+            float U = span.x / 2f, V = span.y / 2f;
+            if (opening == null) { Piece("", -U, U, -V, V); return; }
+            var o = opening.Value;
+            float ou0 = Mathf.Max(-U, o.Offset.x - o.Size.x / 2f), ou1 = Mathf.Min(U, o.Offset.x + o.Size.x / 2f);
+            float ov0 = Mathf.Max(-V, o.Offset.y - o.Size.y / 2f), ov1 = Mathf.Min(V, o.Offset.y + o.Size.y / 2f);
+            Piece(" a", -U, ou0, -V, V);
+            Piece(" b", ou1, U, -V, V);
+            Piece(" c", ou0, ou1, -V, ov0);
+            Piece(" d", ou0, ou1, ov1, V);
+        }
+
+        /// A trigger marking where air can be, covering a compartment's interior and its doorways.
+        public static GameObject Air(Transform room, Vector3 interior)
+        {
             var air = new GameObject("Air");
             air.transform.SetParent(room, false);
             var trigger = air.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
-            trigger.size = size;
+            trigger.size = interior + Vector3.one * (2f * Wall);
             air.AddComponent<AirVolume>();
+            return air;
+        }
 
+        public static Light Lamp(Transform parent, Vector3 localPosition, float range, float intensity, Color colour)
+        {
             var lamp = new GameObject("Lamp").AddComponent<Light>();
-            lamp.transform.SetParent(room, false);
-            lamp.transform.localPosition = new Vector3(0f, h / 2f - 0.8f, 0f);
+            lamp.transform.SetParent(parent, false);
+            lamp.transform.localPosition = localPosition;
             lamp.type = LightType.Point;
-            lamp.range = 14f;
-            lamp.intensity = 6f;
-            lamp.color = new Color(1f, 0.93f, 0.8f);
-            return room;
+            lamp.range = range;
+            lamp.intensity = intensity;
+            lamp.color = colour;
+            return lamp;
         }
 
         /// World-space text that turns to face the camera in play. It draws through walls, so a room's
@@ -118,7 +168,7 @@ namespace Ship.Player.EditorTools
             go.AddComponent<FaceCamera>();
         }
 
-        /// The zero-g player: body, camera, controller, suit and suit HUD, with input wired.
+        /// The zero-g player: body, camera with a suit lamp, controller, suit and suit HUD, input wired.
         public static GameObject Player(Vector3 position, out Camera camera)
         {
             var player = new GameObject("Player") { tag = "Player" };
@@ -134,6 +184,15 @@ namespace Ship.Player.EditorTools
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Color.black;
             camGo.AddComponent<AudioListener>();
+
+            var suitLamp = new GameObject("Suit lamp").AddComponent<Light>();
+            suitLamp.transform.SetParent(camGo.transform, false);
+            suitLamp.type = LightType.Spot;
+            suitLamp.spotAngle = 75f;
+            suitLamp.innerSpotAngle = 40f;
+            suitLamp.range = 40f;
+            suitLamp.intensity = 60f;
+            suitLamp.color = new Color(0.9f, 0.95f, 1f);
 
             var controller = player.AddComponent<ZeroGController>();
             player.AddComponent<SuitLifeSupport>();

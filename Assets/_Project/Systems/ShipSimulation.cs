@@ -22,6 +22,8 @@ namespace Ship.Systems
         public float Power { get; private set; }
         /// Cooling actually delivered this tick (cooling output x its power satisfaction).
         public float CoolingCapacity { get; private set; }
+        /// Life-support output actually delivered this tick (its output x its power satisfaction).
+        public float LifeSupportOutput { get; private set; }
 
         readonly ShipSystem _reactor, _lifeSupport, _cooling;
         readonly PowerConsumer _lifeSupportPower, _coolingPower;
@@ -76,7 +78,8 @@ namespace Ship.Systems
             if (ReactorControl.HasMeltedDown) _reactor.Disable();
 
             // 6. Air.
-            Atmosphere.Tick(_lifeSupport.UngatedOutput * _lifeSupportPower.Satisfaction, dt);
+            LifeSupportOutput = _lifeSupport.UngatedOutput * _lifeSupportPower.Satisfaction;
+            Atmosphere.Tick(LifeSupportOutput, dt);
 
             // 7. Sleepers.
             Cryo.Tick(Atmosphere.Breathable(CryoZone), Fault.IsFaulted(CryoZone), Thermal.CryoOverheating, dt);
