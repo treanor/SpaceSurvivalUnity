@@ -17,11 +17,11 @@ MonoBehaviour:
   questDescription: Fabricate an Air Filter
   offerLine: 'Power is back. I''m pushing air into the forward compartments; give it twenty seconds. Life support needs a filter before I can reach the rest. The workshop is down the cross passage just aft of the hold, starboard side. It wants two pieces of scrap: one down the lift shaft across the keel from the hold, one in the breached compartment at the end of that passage. Mind the hole.'
   objectives:
-  - rid: 3174284676686938282
+  - rid: 3174284700481486937
   references:
     version: 2
     RefIds:
-    - rid: 3174284676686938282
+    - rid: 3174284700481486937
       type: {class: SalvageObjective, ns: Ship, asm: Ship.Game}
       data:
         description: Fabricate an air filter (needs 2 scrap)

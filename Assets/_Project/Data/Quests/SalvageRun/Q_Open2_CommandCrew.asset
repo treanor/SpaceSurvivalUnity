@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46de0516e1c1b6b479423e4954b49051, type: 3}
+  m_Name: Q_Open2_CommandCrew
+  m_EditorClassIdentifier: Ship.Game::Ship.Quest
+  questID: open_command_crew
+  questName: Wake the Command Crew
+  questDescription: Wake the Command Crew
+  offerLine: BRIDGE. Command crew cryo is through the port door. Begin command crew revival.
+  objectives:
+  - rid: 3174284700481486939
+  references:
+    version: 2
+    RefIds:
+    - rid: 3174284700481486939
+      type: {class: StoryBeatObjective, ns: Ship, asm: Ship.Game}
+      data:
+        description: Go to the command cryo, port of the bridge
+        beat: {fileID: 11400000, guid: 548e9d232870b9e48b457ee9fc5bf88c, type: 2}

@@ -244,7 +244,7 @@ namespace Ship.Player.EditorTools
         /// World-space text that turns to face the camera in play. It draws through walls, so a room's
         /// label doubles as a beacon you can steer by from anywhere.
         public static void Label(string text, Transform parent, Vector3 localPosition, float characterSize, Color colour,
-            float maxDistance = 60f)
+            float maxDistance = 60f, Vector3 showWithin = default)
         {
             var go = new GameObject("Label: " + text.Replace("\n", " "));
             go.transform.SetParent(parent, false);
@@ -261,6 +261,7 @@ namespace Ship.Player.EditorTools
             go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             var face = new SerializedObject(go.AddComponent<FaceCamera>());
             face.FindProperty("maxDistance").floatValue = maxDistance;
+            face.FindProperty("showWithin").vector3Value = showWithin;
             face.ApplyModifiedPropertiesWithoutUndo();
             Mark(go.transform, GreyboxKind.Label);
         }

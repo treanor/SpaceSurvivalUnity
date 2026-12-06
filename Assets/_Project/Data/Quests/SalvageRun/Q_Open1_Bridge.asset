@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46de0516e1c1b6b479423e4954b49051, type: 3}
+  m_Name: Q_Open1_Bridge
+  m_EditorClassIdentifier: Ship.Game::Ship.Quest
+  questID: open_bridge
+  questName: Report to the Bridge
+  questDescription: Report to the Bridge
+  offerLine: 'EMERGENCY REVIVAL COMPLETE. Engineer: report to the bridge and wake the command crew. Follow the keel forward to the bow, then take the lift up. Your suit holds half a minute of air. Lit compartments still hold pressure.'
+  objectives:
+  - rid: 3174284700481486943
+  references:
+    version: 2
+    RefIds:
+    - rid: 3174284700481486943
+      type: {class: StoryBeatObjective, ns: Ship, asm: Ship.Game}
+      data:
+        description: 'Reach the bridge: forward along the keel, then up the lift'
+        beat: {fileID: 11400000, guid: 1bf1ead13c3446744bffd97e090eb0c6, type: 2}

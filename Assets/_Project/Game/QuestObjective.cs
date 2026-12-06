@@ -59,6 +59,20 @@ namespace Ship
             => e.Type == QuestEvent.Kind.ZoneEntered && e.Zone == zone;
     }
 
+    /// Satisfied when a story beat happens (the player reaches a place or uses something).
+    [Serializable]
+    public sealed class StoryBeatObjective : QuestObjective
+    {
+        [SerializeField] StoryBeat beat;
+
+        public StoryBeatObjective() { }
+        public StoryBeatObjective(StoryBeat beat, string description = null)
+            : base(description) { this.beat = beat; }
+
+        public override bool IsSatisfiedBy(in QuestEvent e)
+            => e.Type == QuestEvent.Kind.StoryBeat && beat != null && e.Beat == beat;
+    }
+
     /// Satisfied when the player holds at least `count` of an item.
     [Serializable]
     public sealed class SalvageObjective : QuestObjective

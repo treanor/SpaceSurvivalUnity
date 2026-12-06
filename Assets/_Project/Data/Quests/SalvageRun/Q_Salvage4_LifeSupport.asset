@@ -17,11 +17,11 @@ MonoBehaviour:
   questDescription: Restore Life Support
   offerLine: That will do. Backup life support is across the keel from the hold, port side. Fit the filter.
   objectives:
-  - rid: 3174284676686938284
+  - rid: 3174284700481486940
   references:
     version: 2
     RefIds:
-    - rid: 3174284676686938284
+    - rid: 3174284700481486940
       type: {class: RestoreObjective, ns: Ship, asm: Ship.Game}
       data:
         description: Install the filter in life support

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46de0516e1c1b6b479423e4954b49051, type: 3}
+  m_Name: Q_Open4_Captain
+  m_EditorClassIdentifier: Ship.Game::Ship.Quest
+  questID: open_captain
+  questName: Captain
+  questDescription: Captain
+  offerLine: There you are. I am what is left of this ship's mind. The command crew are dead, and the charter gives command to the senior crew member awake. That is you. Congratulations, Captain. Go down to operations and look at the schematic table.
+  objectives:
+  - rid: 3174284700481486944
+  references:
+    version: 2
+    RefIds:
+    - rid: 3174284700481486944
+      type: {class: StoryBeatObjective, ns: Ship, asm: Ship.Game}
+      data:
+        description: Read the schematic table in operations, below the bridge
+        beat: {fileID: 11400000, guid: e5e0946d26e6f904a8475c3b028573fb, type: 2}

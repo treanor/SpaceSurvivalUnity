@@ -22,14 +22,20 @@ namespace Ship
         [SerializeField] ScriptableEventItemStack inventoryChanged;
         [SerializeField] ScriptableEventZoneId zoneEntered;
         [SerializeField] ScriptableEventShipSystemId systemRestored;
+        [SerializeField] ScriptableEventStoryBeat storyBeat;
 
         readonly QuestManager _manager = new QuestManager();
         readonly List<string> _log = new List<string>();
         // Local mirror of the player's inventory, built from the channel — so we can prime a newly
         // offered quest and draw the HUD without holding a reference to the player's inventory.
         readonly Dictionary<ItemDefinition, int> _heldItems = new Dictionary<ItemDefinition, int>();
+        readonly List<StoryBeat> _beats = new List<StoryBeat>(); // beats that have happened, for priming
         QuestDirector _director;
+        QuestProgress _current;
         string _line;
+
+        /// Progress on the quest currently handed out; null once the campaign is finished.
+        public QuestProgress CurrentProgress => _current;
         Vector2 _scroll;
 
         void Awake() => _director = new QuestDirector(campaign);
@@ -39,6 +45,7 @@ namespace Ship
             if (inventoryChanged != null) inventoryChanged.OnRaised += OnInventoryChanged;
             if (zoneEntered != null) zoneEntered.OnRaised += OnZoneEntered;
             if (systemRestored != null) systemRestored.OnRaised += OnSystemRestored;
+            if (storyBeat != null) storyBeat.OnRaised += OnStoryBeat;
         }
 
         void OnDisable()
@@ -46,6 +53,7 @@ namespace Ship
             if (inventoryChanged != null) inventoryChanged.OnRaised -= OnInventoryChanged;
             if (zoneEntered != null) zoneEntered.OnRaised -= OnZoneEntered;
             if (systemRestored != null) systemRestored.OnRaised -= OnSystemRestored;
+            if (storyBeat != null) storyBeat.OnRaised -= OnStoryBeat;
         }
 
         void Start() => OfferNext();
@@ -54,8 +62,8 @@ namespace Ship
         void OfferNext()
         {
             var quest = _director.Advance();
-            if (quest == null) { Say(finishedLine); return; }
-            _manager.StartQuest(quest);
+            if (quest == null) { _current = null; Say(finishedLine); return; }
+            _current = _manager.StartQuest(quest);
             Say(string.IsNullOrEmpty(quest.offerLine) ? "New objective: " + Title(quest) : quest.offerLine);
             PrimeCurrentState();
         }
@@ -74,11 +82,18 @@ namespace Ship
             }
             foreach (var kv in _heldItems)
                 Submit(QuestEvent.InventoryChanged(kv.Key, kv.Value));
+            for (int i = 0; i < _beats.Count; i++)
+                Submit(QuestEvent.StoryBeatReached(_beats[i]));
         }
 
         // --- world events in (emitters announce; we translate to quest events) ---
         void OnZoneEntered(ZoneId zone) => Submit(QuestEvent.ZoneEntered(zone));
         void OnSystemRestored(ShipSystemId sys) => Submit(QuestEvent.SystemCondition(sys, 1f));
+        void OnStoryBeat(StoryBeat beat)
+        {
+            if (!_beats.Contains(beat)) _beats.Add(beat);
+            Submit(QuestEvent.StoryBeatReached(beat));
+        }
         void OnInventoryChanged(ItemStack s)
         {
             _heldItems[s.item] = s.total;
@@ -114,11 +129,14 @@ namespace Ship
             GUI.skin.label.richText = true;
 
             // Quest tracker (top-left)
-            GUILayout.BeginArea(new Rect(12, 12, 360, Screen.height - 24), GUI.skin.box);
+            // Only what is still to do: finished quests drop off the list.
+            GUILayout.BeginArea(new Rect(12, 12, 360, 260));
+            GUILayout.BeginVertical(GUI.skin.box);
             GUILayout.Label("<b>OBJECTIVES</b>");
-            if (_manager.Active.Count == 0) GUILayout.Label("   <i>(none)</i>");
+            if (_current == null) GUILayout.Label("   <i>(none)</i>");
             foreach (var progress in _manager.Active)
             {
+                if (progress.IsComplete) continue;
                 string state = progress.IsComplete ? "<color=#7CFC7C>COMPLETE</color>" : progress.State.ToString();
                 GUILayout.Label($"• <b>{Title(progress.Quest)}</b> — {state}");
                 for (int i = 0; i < progress.Quest.objectives.Count; i++)
@@ -132,6 +150,7 @@ namespace Ship
             GUILayout.Label("<b>INVENTORY</b>");
             if (_heldItems.Count == 0) GUILayout.Label("   <i>(empty)</i>");
             else foreach (var kv in _heldItems) if (kv.Value > 0) GUILayout.Label($"   {kv.Key.Label} x{kv.Value}");
+            GUILayout.EndVertical();
             GUILayout.EndArea();
 
             // AI line (bottom-center subtitle)

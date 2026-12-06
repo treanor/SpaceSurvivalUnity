@@ -48,6 +48,9 @@ namespace Ship.Levels.EditorTools
             var inventoryChanged = Asset<ScriptableEventItemStack>("Events/Event_InventoryChanged.asset");
             var zoneEntered = Asset<ScriptableEventZoneId>("Events/Event_ZoneEntered.asset");
             var systemRestored = Asset<ScriptableEventShipSystemId>("Events/Event_SystemRestored.asset");
+            var storyBeat = Ensure<ScriptableEventStoryBeat>("Events/Event_StoryBeat.asset");
+            StoryBeat beatBridge = Ensure<StoryBeat>("Story/Beat_ReachedBridge.asset"), beatCommandCryo = Ensure<StoryBeat>("Story/Beat_FoundCommandCryo.asset"),
+                beatHelm = Ensure<StoryBeat>("Story/Beat_TookTheHelm.asset"), beatSchematic = Ensure<StoryBeat>("Story/Beat_ReadTheSchematic.asset");
 
             // --- The ship sim and the AI's campaign ---
             var systems = new GameObject("Systems");
@@ -73,12 +76,28 @@ namespace Ship.Levels.EditorTools
             SetInts(host, "ventedAtStart", (int)ZoneId.Reactor, (int)ZoneId.Corridor, (int)ZoneId.LifeSupport);
             SetInts(host, "airPriority", (int)ZoneId.CryoBay, (int)ZoneId.Reactor, (int)ZoneId.Corridor, (int)ZoneId.LifeSupport);
 
+            // The opening: an automated revival notice sends you the length of the ship to the bridge. The
+            // ship's mind only wakes when you take the helm, and the ship's clock only starts once you have
+            // read the schematic as captain (see StartSimulationOnBeat below).
             var campaign = new[]
             {
+                QuestAsset("Q_Open1_Bridge", "open_bridge", "Report to the Bridge",
+                    "EMERGENCY REVIVAL COMPLETE. Engineer: report to the bridge and wake the command crew. Follow the keel " +
+                    "forward to the bow, then take the lift up. Your suit holds half a minute of air. Lit compartments still hold pressure.",
+                    new StoryBeatObjective(beatBridge, "Reach the bridge: forward along the keel, then up the lift")),
+                QuestAsset("Q_Open2_CommandCrew", "open_command_crew", "Wake the Command Crew",
+                    "BRIDGE. Command crew cryo is through the port door. Begin command crew revival.",
+                    new StoryBeatObjective(beatCommandCryo, "Go to the command cryo, port of the bridge")),
+                QuestAsset("Q_Open3_Helm", "open_helm", "Take the Helm",
+                    "COMMAND CRYO: NO LIFE SIGNS. Four pods, four lost. Revival is not possible. Go to the helm and request command authority.",
+                    new StoryBeatObjective(beatHelm, "Use the helm on the bridge")),
+                QuestAsset("Q_Open4_Captain", "open_captain", "Captain",
+                    "There you are. I am what is left of this ship's mind. The command crew are dead, and the charter gives command to the " +
+                    "senior crew member awake. That is you. Congratulations, Captain. Go down to operations and look at the schematic table.",
+                    new StoryBeatObjective(beatSchematic, "Read the schematic table in operations, below the bridge")),
                 QuestAsset("Q_Salvage1_Cell", "salvage_cell", "Salvage a Power Cell",
-                    "You're awake. I'm what's left of this ship's mind, and I have no hands. Only this bay still holds " +
-                    "air, and it's thinning. There's a power cell in the midships hold: out to the keel, turn forward, first door on the right. " +
-                    "Your suit carries half a minute of air. Come back here to breathe.",
+                    "This is your ship. Most of her is dark, and the sleepers are running out of air. Start midships, where you woke: that bay " +
+                    "holds the last good air there. A power cell is in the midships hold, forward of it along the keel, first door to starboard.",
                     new SalvageObjective(powerCell, 1, "Take the power cell from the midships hold")),
                 QuestAsset("Q_Salvage2_Reactor", "salvage_reactor", "Restart the Reactor",
                     "Good. The auxiliary reactor is back aft, across the keel from the bay you woke in, port side. " +
@@ -102,8 +121,13 @@ namespace Ship.Levels.EditorTools
                 ("simHost", host),
                 ("inventoryChanged", inventoryChanged),
                 ("zoneEntered", zoneEntered),
-                ("systemRestored", systemRestored));
+                ("systemRestored", systemRestored),
+                ("storyBeat", storyBeat));
             SetArray(runner, "campaign", campaign);
+
+            // The sim is built but held still until the captain has read the schematic.
+            host.enabled = false;
+            Set(systems.AddComponent<StartSimulationOnBeat>(), ("host", host), ("beat", beatSchematic), ("channel", storyBeat));
 
             Set(systems.AddComponent<ShipStatusHud>(), ("host", host));
 
@@ -450,8 +474,14 @@ namespace Ship.Levels.EditorTools
                 mainLifeSupport, water, recycling, vehicleBay, cryoPlant, waterStores };
             foreach (var room in flankRooms) Connect(room, room.Centre.x > 0f ? _wingStarboard : _wingPort, 1.5f, 1.5f);
 
+            // Air pockets on the way to the bridge: sections whose bulkheads held.
+            foreach (var pocket in new[] { keel[8], keel[10], keelQ1, briefing }) pocket.Pocket();
+
             FitReport = CheckFit();
             BuildRooms();
+
+            BeatOnEnter(bridge, beatBridge, storyBeat);
+            BeatOnEnter(commandCryo, beatCommandCryo, storyBeat);
 
             // The outer hull, with real openings where airlocks, the cargo door and the breaches meet it.
             // A sun lights the hull and nothing else, so the interior stays dark.
@@ -582,7 +612,9 @@ namespace Ship.Levels.EditorTools
             OnFloor("AI core column", aiCore, -2f, 0f, new Vector3(4f, 9.5f, 4f), white, "the ship AI's core");
             OnFloor("Core chiller", aiCooling, 0f, 0f, new Vector3(4f, 4f, 10f), pale, "AI core chiller");
             Console("Comms console", comms, 0f, 5.9f, 10f, white, "comms and sensor consoles");
-            OnFloor("Schematic table", operations, 0f, 0f, new Vector3(5f, 1f, 3.5f), blue, "ship schematic table (home base)", GreyboxKind.Fixture);
+            var schematicTable = OnFloor("Schematic table", operations, 0f, 0f, new Vector3(5f, 1f, 3.5f), blue, "ship schematic table (home base)", GreyboxKind.Fixture);
+            Set(schematicTable.AddComponent<StoryBeatConsole>(), ("beat", beatSchematic), ("used", storyBeat),
+                ("prompt", "Read the ship schematic"), ("usedPrompt", "Ship schematic"));
             foreach (float x in new[] { -7f, 7f })
                 OnFloor("Operations consoles", operations, x, 8.9f, new Vector3(8f, 1.4f, 0.6f), white, "operations consoles", GreyboxKind.Fixture);
             // The ends
@@ -602,7 +634,9 @@ namespace Ship.Levels.EditorTools
             for (int i = 0; i < 4; i++)
                 OnFloor("Officer's bunk " + (i + 1), officers, -8f, -6.6f + i * 4.4f, new Vector3(2.4f, 0.9f, 1.2f), pale, "officer's bunk", GreyboxKind.Fixture);
             OnFloor("Captain's gig", gigBay, 2f, 1.5f, new Vector3(8f, 4f, 12f), white, "the captain's gig (small craft)", lift: 1f);
-            OnFloor("Helm", bridge, 0f, 8.6f, new Vector3(10f, 0.9f, 0.6f), white, "helm consoles", GreyboxKind.Fixture);
+            var helm = OnFloor("Helm", bridge, 0f, 8.6f, new Vector3(10f, 0.9f, 0.6f), white, "helm consoles", GreyboxKind.Fixture);
+            Set(helm.AddComponent<StoryBeatConsole>(), ("beat", beatHelm), ("used", storyBeat),
+                ("prompt", "Request command authority"), ("usedPrompt", "Helm: command accepted"));
             OnFloor("Captain's chair", bridge, 0f, 3f, new Vector3(1.2f, 1.6f, 1.2f), grey, "captain's chair", GreyboxKind.Fixture);
             OnFloor("Briefing table", briefing, 0f, 0f, new Vector3(3f, 0.9f, 5f), grey, "briefing table", GreyboxKind.Fixture);
             var glass = Greybox.Box("Bridge window glass", bridge.Built, new Vector3(0f, 0.25f, bridge.Size.z / 2f + 0.25f), new Vector3(14f, 3f, 0.1f), blue,
@@ -656,9 +690,42 @@ namespace Ship.Levels.EditorTools
             Greybox.Box("Wreckage 2", breachT, new Vector3(6f, -2f, 3f), new Vector3(5f, 0.4f, 3f), hull, new Vector3(20f, 40f, 15f));
             Greybox.Box("Lower crate", lowerT, new Vector3(-3f, -1.5f, 3f), new Vector3(3f, 3f, 3f), grey, new Vector3(0f, 15f, 0f));
 
-            Pickup("Power cell", holdT, new Vector3(-7f, -4.3f, -5f), powerCell, pickedUp, yellow);
-            Pickup("Scrap 1", lowerT, new Vector3(-3f, 0.7f, 3f), scrap, pickedUp, yellow);
-            Pickup("Scrap 2", breachT, new Vector3(-3.5f, 0.5f, 1f), scrap, pickedUp, yellow);
+            var cellPickup = Pickup("Power cell", holdT, new Vector3(-7f, -4.3f, -5f), powerCell, pickedUp, yellow);
+            var scrapLower = Pickup("Scrap 1", lowerT, new Vector3(-3f, 0.7f, 3f), scrap, pickedUp, yellow);
+            var scrapBreach = Pickup("Scrap 2", breachT, new Vector3(-3.5f, 0.5f, 1f), scrap, pickedUp, yellow);
+
+            // Placeholder wayfinding, until the ship has guide lights and signs: a HUD marker that leads
+            // stop by stop to the current objective, and a line saying where you are.
+            RouteStop Stop(string label, float x, float y, float z) => new RouteStop { label = label, position = new Vector3(x, y, z) };
+            // A stop at something to take: the marker stays on it until it has been taken.
+            RouteStop Take(string label, GameObject pickup) => new RouteStop { label = label, position = pickup.transform.position, until = pickup };
+            QuestRoute Route(Quest quest, params RouteStop[] stops) => new QuestRoute { quest = quest, stops = stops };
+            float pocket8 = keel[8].Centre.z, pocket10 = keel[10].Centre.z, pocketQ = keelQ1.Centre.z, liftZ = liftB.Centre.z;
+            systems.AddComponent<RouteGuide>().SetRoutes(runner, new[]
+            {
+                Route(campaign[0], Stop("KEEL", 0f, 0f, revival.Centre.z), Stop("AIR POCKET", 0f, 0f, pocket8), Stop("AIR POCKET", 0f, 0f, pocket10),
+                    Stop("AIR POCKET", 0f, 0f, pocketQ), Stop("LIFT: GO UP", 0f, 0f, liftZ), Stop("TOP OF LIFT", 0f, 33.5f, liftZ),
+                    Stop("BRIDGE", 0f, 33.5f, bridge.Min.z + 3f)),
+                Route(campaign[1], Stop("COMMAND CRYO", commandCryo.Centre.x, 33.5f, commandCryo.Centre.z)),
+                Route(campaign[2], Stop("HELM", 0f, 33f, bridge.Max.z - 3f)),
+                Route(campaign[3], Stop("LIFT: GO DOWN", 0f, 33.5f, liftZ), Stop("BOTTOM OF LIFT", 0f, 0f, liftZ),
+                    Stop("OPERATIONS", 0f, 0f, operations.Min.z + 2f), Stop("SCHEMATIC TABLE", 0f, -1.5f, operations.Centre.z)),
+                Route(campaign[4], Stop("AIR POCKET", 0f, 0f, pocketQ), Stop("AIR POCKET", 0f, 0f, pocket10), Stop("AIR POCKET", 0f, 0f, pocket8),
+                    Stop("MIDSHIPS HOLD", 0f, 0f, hold.Centre.z), Take("POWER CELL", cellPickup)),
+                Route(campaign[5], Stop("AUX REACTOR", 0f, 0f, auxReactor.Centre.z), Stop("REACTOR CONSOLE", -17.4f, -2.3f, -8f)),
+                Route(campaign[6], Stop("LIFT: GO DOWN", -3.5f, 0f, shaftM.Centre.z), Take("SCRAP 1 OF 2", scrapLower),
+                    Stop("CROSS PASSAGE", 0f, 0f, pass6S.Centre.z), Take("SCRAP 2 OF 2", scrapBreach), Stop("FABRICATOR", 44.4f, -2.3f, 12.5f)),
+                Route(campaign[7], Stop("LIFE SUPPORT", 0f, 0f, lifeSupport.Centre.z), Stop("LIFE SUPPORT CONSOLE", -17.4f, -2.3f, 12.5f)),
+            });
+            var places = new List<ShipPlace>();
+            foreach (var room in _rooms)
+                places.Add(new ShipPlace { name = (room.Label ?? room.Name.ToUpperInvariant()).Replace("\n", " "), centre = room.Centre, size = room.Size });
+            systems.AddComponent<LocationReadout>().SetPlaces(places, new[]
+            {
+                new DeckLevel { name = "LOWER DECK", floor = -1000f }, new DeckLevel { name = "UNDER DECK", floor = LowerCeiling - 0.1f },
+                new DeckLevel { name = "MAIN DECK", floor = Deck - 0.6f }, new DeckLevel { name = "MID LEVEL", floor = 3.5f },
+                new DeckLevel { name = "UPPER DECK", floor = UpperFloor - 1f }, new DeckLevel { name = "TOWER DECK", floor = T0 - 1f },
+            });
 
             foreach (float x in new[] { -3f, 3f })
                 foreach (float z in new[] { -5.5f, 5.5f })
@@ -696,13 +763,13 @@ namespace Ship.Levels.EditorTools
             Set(player.AddComponent<InteractionPromptHud>(), ("interactor", interactor));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log("[SalvageRunSceneBuilder] Built " + ScenePath); BuildStamp = "E1796422816661";
+            Debug.Log("[SalvageRunSceneBuilder] Built " + ScenePath); BuildStamp = "X1796494661617";
         }
 
-        const uint DefaultLayer = 1u, HullLayer = 2u; // rendering layers: lamps light Default, the sun lights Hull
+        internal const uint DefaultLayer = 1u, HullLayer = 2u; // rendering layers: lamps light Default, the sun lights Hull
 
         /// Sunlight that falls only on the hull's rendering layer.
-        static void HullSun()
+        internal static void HullSun()
         {
             OnlyHull(HullLight("Sun (hull only)", 1.4f, new Color(1f, 0.96f, 0.9f), new Vector3(38f, 140f, 0f), "the local star"));
             OnlyHull(HullLight("Starlight fill (hull only)", 0.3f, new Color(0.6f, 0.7f, 1f), new Vector3(-25f, -50f, 0f), "starlight, so the dark side isn't black"));
@@ -886,7 +953,9 @@ namespace Ship.Levels.EditorTools
             public Vector3 Size => Max - Min;
             public bool Dark;         // no lamps of its own: tanks and ducts
             public RoomSpec Breach() { Breached = true; return this; }
+            public bool HasAir;       // an air pocket: always breathable, lit, not wired to the sim
             public RoomSpec Unlit() { Dark = true; return this; }
+            public RoomSpec Pocket() { HasAir = true; return this; }
         }
 
         static void Section(string name)
@@ -960,7 +1029,7 @@ namespace Ship.Levels.EditorTools
                     {
                         var p = new Vector3(0f, lift, 0f);
                         p[axis] = -length / 2f + length * (i + 0.5f) / count;
-                        lamps.Add(spec.Zone.HasValue
+                        lamps.Add(spec.Zone.HasValue || spec.HasAir
                             ? Greybox.Lamp(room, p, range, intensity, warm)
                             : Greybox.Lamp(room, p, range, intensity * 0.25f, emergency));
                     }
@@ -973,11 +1042,13 @@ namespace Ship.Levels.EditorTools
                     Set(link, ("host", _host), ("zone", (int)spec.Zone.Value));
                     SetArray(link, "lamps", lamps);
                 }
+                else if (spec.HasAir) Greybox.Air(room, size);
                 if (spec.Label != null)
                 {
                     bool big = Mathf.Min(size.x, size.z) > 20f; // a hall, not a long corridor
-                    var colour = spec.Breached ? new Color(1f, 0.35f, 0.3f) : spec.Zone.HasValue ? Color.white : new Color(0.6f, 0.75f, 0.9f);
-                    Greybox.Label(spec.Label, room, new Vector3(0f, size.y / 2f - 0.8f, 0f), big ? 0.3f : 0.12f, colour, big ? 140f : 60f);
+                    var colour = spec.Breached ? new Color(1f, 0.35f, 0.3f) : spec.Zone.HasValue || spec.HasAir ? Color.white : new Color(0.6f, 0.75f, 0.9f);
+                    Greybox.Label(spec.Label, room, new Vector3(0f, size.y / 2f - 0.8f, 0f), big ? 0.3f : 0.12f, colour, big ? 140f : 60f,
+                        size / 2f + new Vector3(4f, 1f, 4f)); // read it from inside, or from just outside its door
                 }
             }
         }
@@ -1000,12 +1071,38 @@ namespace Ship.Levels.EditorTools
             return OnFloor(name, room, x, z, size, mat, standsFor, GreyboxKind.Fixture);
         }
 
-        static void Pickup(string name, Transform parent, Vector3 position, ItemDefinition item,
+        /// Announces a story beat the first time the player enters a compartment.
+        static void BeatOnEnter(RoomSpec room, StoryBeat beat, ScriptableEventStoryBeat channel)
+        {
+            var go = new GameObject("Story beat: " + beat.name) { layer = 2 }; // Ignore Raycast: it must not block the hands
+            go.transform.SetParent(room.Built, false);
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = room.Size - Vector3.one;
+            Set(go.AddComponent<StoryBeatTrigger>(), ("beat", beat), ("reached", channel));
+        }
+
+        /// Loads an asset under Data, creating it (and its folder) if it isn't there yet.
+        static T Ensure<T>(string pathUnderData) where T : ScriptableObject
+        {
+            string path = Data + pathUnderData;
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) return asset;
+            string folder = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+            if (!AssetDatabase.IsValidFolder(folder))
+                AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(folder).Replace('\\', '/'), System.IO.Path.GetFileName(folder));
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        static GameObject Pickup(string name, Transform parent, Vector3 position, ItemDefinition item,
             ScriptableEventItemDefinition channel, Material mat)
         {
             var go = Greybox.Box(name, parent, position, Vector3.one * 0.45f, mat, new Vector3(20f, 35f, 10f));
             go.isStatic = false; // it is destroyed when taken
             Set(go.AddComponent<PickupPoint>(), ("item", item), ("pickedUp", channel));
+            return go;
         }
 
         /// This level's own atmosphere tuning: the shared asset's rates with this level's thresholds.
