@@ -12,11 +12,15 @@ namespace Ship.Player
         [SerializeField, Min(1f)] float speedScale = 5f;
         [SerializeField, Min(1f)] float outsideSpeedScale = 20f;
         [SerializeField] Vector3 outsideViewpoint = new Vector3(-260f, 130f, 520f);
+        [Tooltip("Start under gravity with unlimited air: for scenes that are only there to be walked round.")]
+        [SerializeField] bool startWalking;
 
         public bool On { get; private set; }
         public bool Outside { get; private set; }
 
         Vector3 _cameFrom;
+
+        void Start() { if (startWalking) SetWalking(true); }
 
         void Update()
         {

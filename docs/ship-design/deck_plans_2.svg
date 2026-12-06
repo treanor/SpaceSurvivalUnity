@@ -1,0 +1,569 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1330" viewBox="0 0 1560 1330" font-family="Segoe UI, Arial, sans-serif"><rect width="1560" height="1330" fill="#f6f4ee"/>
+<text x="40" y="42" font-size="22" fill="#10161d" font-weight="700" text-anchor="start">DECK PLANS 2 of 2: above and below the main deck</text>
+<text x="40" y="63" font-size="13" fill="#3a4651" font-weight="400" text-anchor="start">Deck 2 is the upper level (lander hangar, upper sleeper bays). Deck 5 is the first level below the tram (holds, lower sleeper bays). Same scale as sheet 1.</text>
+<text x="120" y="108" font-size="14" fill="#10161d" font-weight="700" text-anchor="start">FORWARD HULL · DECK 2 (the habitat and command sections do not reach this high)</text>
+<polygon points="120,136 136,120 1000,120 1000,440 136,440 120,424" fill="#e9edf0" stroke="#1d262e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="552" y="364" width="448" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="552" y="184" width="448" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="552" y="132" width="16" height="296" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="760" y="184" width="32" height="192" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="984" y="132" width="16" height="296" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="120" y="364" width="432" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="120" y="184" width="432" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="152" y="132" width="16" height="296" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="536" y="132" width="16" height="296" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="136" y="428" width="864" height="12" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<rect x="136" y="120" width="864" height="12" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<rect x="568" y="340" width="416" height="24" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="776" y="354.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">WATER JACKET</text>
+<rect x="568" y="196" width="416" height="24" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="776" y="210.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">WATER JACKET</text>
+<rect x="568" y="220" width="16" height="120" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<rect x="968" y="220" width="16" height="120" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<rect x="324" y="132" width="76" height="52" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="362" y="161.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">FUEL STORE</text>
+<rect x="588" y="376" width="168" height="52" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="672" y="405.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">WATER TANKS</text>
+<rect x="124" y="376" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="136" y="386.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="136" y="395.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="124" y="160" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="136" y="170.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="136" y="179.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="556" y="376" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="568" y="386.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="568" y="395.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="556" y="160" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="568" y="170.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="568" y="179.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="764" y="376" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="776" y="386.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="776" y="395.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="764" y="160" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="776" y="170.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="776" y="179.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="972" y="376" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="984" y="386.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="984" y="395.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="972" y="160" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="984" y="170.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="984" y="179.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="584" y="220" width="176" height="120" fill="#b39be6" stroke="#1d262e" stroke-width="1"/>
+<rect x="596" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="612" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="628" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="644" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="660" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="676" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="692" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="708" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="724" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="740" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="606.1" y="272" width="131.8" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="672" y="282.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SLEEPER BAY A · 1,500</text>
+<rect x="792" y="220" width="176" height="120" fill="#b39be6" stroke="#1d262e" stroke-width="1"/>
+<rect x="804" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="820" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="836" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="852" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="868" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="884" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="900" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="916" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="932" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="948" y="226" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="814.1" y="272" width="131.8" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="880" y="282.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SLEEPER BAY B · 1,500</text>
+<rect x="184" y="200" width="288" height="160" fill="#dccaa6" stroke="#1d262e" stroke-width="1"/>
+<text x="328" y="283.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LANDER HANGAR · 4 landers (2 decks tall)</text>
+<rect x="208" y="220" width="104" height="48" fill="#8fa3b5" stroke="#1d262e" stroke-width="1"/>
+<text x="260" y="247.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LANDER</text>
+<rect x="208" y="292" width="104" height="48" fill="#8fa3b5" stroke="#1d262e" stroke-width="1"/>
+<text x="260" y="319.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LANDER</text>
+<rect x="344" y="220" width="104" height="48" fill="#8fa3b5" stroke="#1d262e" stroke-width="1"/>
+<text x="396" y="247.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LANDER</text>
+<rect x="344" y="292" width="104" height="48" fill="#8fa3b5" stroke="#1d262e" stroke-width="1"/>
+<text x="396" y="319.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LANDER</text>
+<rect x="480" y="240" width="56" height="80" fill="#dccaa6" stroke="#1d262e" stroke-width="1"/>
+<text x="508" y="278.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">VEHICLE</text>
+<text x="508" y="288.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">BAY</text>
+<rect x="480" y="320" width="56" height="40" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="508" y="343.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">STORES</text>
+<rect x="480" y="200" width="56" height="40" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="508" y="223.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">STORES</text>
+<rect x="172" y="132" width="48" height="52" fill="#f3e6b4" stroke="#1d262e" stroke-width="1"/>
+<text x="196" y="156.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">HANGAR</text>
+<text x="196" y="166.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">CONTROL</text>
+<rect x="224" y="132" width="96" height="52" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="272" y="161.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LANDER WORKSHOP</text>
+<rect x="404" y="132" width="68" height="52" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="438" y="161.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">PARTS STORE</text>
+<rect x="476" y="132" width="56" height="52" fill="#f0b27a" stroke="#1d262e" stroke-width="1"/>
+<text x="504" y="156.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">AIRLOCK +</text>
+<text x="504" y="166.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">SUITS</text>
+<rect x="172" y="376" width="48" height="52" fill="#f0b27a" stroke="#1d262e" stroke-width="1"/>
+<text x="196" y="405.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">EVA PREP</text>
+<rect x="224" y="376" width="136" height="52" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="292" y="405.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">COLONY STORES</text>
+<rect x="364" y="376" width="76" height="52" fill="#b9dba8" stroke="#1d262e" stroke-width="1"/>
+<text x="402" y="405.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">SEED VAULT</text>
+<rect x="444" y="376" width="88" height="52" fill="#58bdb3" stroke="#1d262e" stroke-width="1"/>
+<text x="488" y="400.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">HANGAR DOOR</text>
+<text x="488" y="410.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">GEAR</text>
+<rect x="588" y="132" width="168" height="52" fill="#7fc47a" stroke="#1d262e" stroke-width="1"/>
+<line x1="600" y1="136" x2="600" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="616" y1="136" x2="616" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="632" y1="136" x2="632" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="648" y1="136" x2="648" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="664" y1="136" x2="664" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="680" y1="136" x2="680" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="696" y1="136" x2="696" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="712" y1="136" x2="712" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="728" y1="136" x2="728" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="744" y1="136" x2="744" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<rect x="629.3" y="150" width="85.39999999999999" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="672" y="160.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">HYDROPONICS 1</text>
+<rect x="796" y="132" width="168" height="52" fill="#7fc47a" stroke="#1d262e" stroke-width="1"/>
+<line x1="808" y1="136" x2="808" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="824" y1="136" x2="824" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="840" y1="136" x2="840" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="856" y1="136" x2="856" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="872" y1="136" x2="872" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="888" y1="136" x2="888" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="904" y1="136" x2="904" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="920" y1="136" x2="920" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="936" y1="136" x2="936" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="952" y1="136" x2="952" y2="180" stroke="#3f8f3a" stroke-width="2"/>
+<rect x="837.3" y="150" width="85.39999999999999" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="880" y="160.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">HYDROPONICS 2</text>
+<rect x="796" y="376" width="80" height="52" fill="#b9dba8" stroke="#1d262e" stroke-width="1"/>
+<text x="836" y="405.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">NURSERY</text>
+<rect x="880" y="376" width="84" height="52" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="922" y="405.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">FILTER STORE</text>
+<polygon points="120,136 136,120 1000,120 1000,440 136,440 120,424" fill="none" stroke="#1d262e" stroke-width="3" stroke-linejoin="round"/>
+<text x="112" y="134" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">PORT</text>
+<text x="112" y="434" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">STBD</text>
+<text x="120" y="508" font-size="14" fill="#10161d" font-weight="700" text-anchor="start">FORWARD HULL · DECK 5 (first deck below the tram; decks 6 and 7 repeat the holds and lower bays)</text>
+<polygon points="120,536 136,520 1000,520 1016,548 1192,548 1204,580 1336,580 1448,656 1448,704 1336,780 1204,780 1192,812 1016,812 1000,840 136,840 120,824" fill="#e9edf0" stroke="#1d262e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="344" y="536" width="16" height="288" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="536" y="536" width="16" height="288" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="552" y="764" width="448" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="552" y="584" width="448" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="552" y="532" width="16" height="296" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="760" y="584" width="32" height="192" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="984" y="532" width="16" height="296" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="120" y="690" width="448" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="120" y="658" width="448" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="120" y="536" width="48" height="288" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="1000" y="560" width="16" height="240" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="1176" y="560" width="16" height="240" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="1016" y="740" width="160" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="1016" y="608" width="160" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="1192" y="592" width="12" height="176" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="1204" y="716" width="132" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="1204" y="632" width="132" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="136" y="828" width="864" height="12" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<rect x="136" y="520" width="864" height="12" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<rect x="568" y="740" width="416" height="24" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="776" y="754.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">WATER JACKET</text>
+<rect x="568" y="596" width="416" height="24" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="776" y="610.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">WATER JACKET</text>
+<rect x="568" y="620" width="16" height="120" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<rect x="968" y="620" width="16" height="120" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<rect x="796" y="776" width="168" height="52" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="880" y="805.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">WATER TANKS</text>
+<rect x="1084" y="620" width="40" height="50" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="1104" y="647.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">WATER</text>
+<rect x="1344" y="644" width="80" height="72" fill="#6fb1e4" stroke="#1d262e" stroke-width="1"/>
+<text x="1384" y="683.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">TRIM TANKS</text>
+<rect x="168" y="536" width="176" height="120" fill="#a9b1ba" stroke="#1d262e" stroke-width="1"/>
+<rect x="180" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="180" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="180" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="212" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="212" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="212" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="244" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="244" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="244" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="276" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="276" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="276" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="308" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="308" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="308" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="193" y="588" width="126" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="256" y="598.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">HOLD 1 PORT (no air)</text>
+<rect x="168" y="704" width="176" height="120" fill="#a9b1ba" stroke="#1d262e" stroke-width="1"/>
+<rect x="180" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="180" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="180" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="212" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="212" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="212" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="244" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="244" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="244" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="276" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="276" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="276" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="308" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="308" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="308" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="193" y="756" width="126" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="256" y="766.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">HOLD 1 STBD (no air)</text>
+<rect x="360" y="536" width="176" height="120" fill="#a9b1ba" stroke="#1d262e" stroke-width="1"/>
+<rect x="372" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="372" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="372" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="404" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="404" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="404" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="436" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="436" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="436" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="468" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="468" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="468" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="500" y="544" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="500" y="578.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="500" y="613.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="385" y="588" width="126" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="448" y="598.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">HOLD 2 PORT (no air)</text>
+<rect x="360" y="704" width="176" height="120" fill="#a9b1ba" stroke="#1d262e" stroke-width="1"/>
+<rect x="372" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="372" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="372" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="404" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="404" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="404" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="436" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="436" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="436" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="468" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="468" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="468" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="500" y="712" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="500" y="746.6666666666666" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="500" y="781.3333333333334" width="24" height="29.666666666666664" fill="#c9ad85" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="385" y="756" width="126" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="448" y="766.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">HOLD 2 STBD (no air)</text>
+<rect x="124" y="776" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="136" y="786.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="136" y="795.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="124" y="560" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="136" y="570.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="136" y="579.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="556" y="776" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="568" y="786.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="568" y="795.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="556" y="560" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="568" y="570.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="568" y="579.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="764" y="776" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="776" y="786.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="776" y="795.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="764" y="560" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="776" y="570.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="776" y="579.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="972" y="776" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="984" y="786.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="984" y="795.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="972" y="560" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="984" y="570.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<text x="984" y="579.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">LIFT</text>
+<rect x="584" y="620" width="176" height="120" fill="#b39be6" stroke="#1d262e" stroke-width="1"/>
+<rect x="596" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="612" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="628" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="644" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="660" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="676" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="692" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="708" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="724" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="740" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="606.1" y="672" width="131.8" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="672" y="682.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SLEEPER BAY C · 1,500</text>
+<rect x="792" y="620" width="176" height="120" fill="#b39be6" stroke="#1d262e" stroke-width="1"/>
+<rect x="804" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="820" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="836" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="852" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="868" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="884" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="900" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="916" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="932" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="948" y="626" width="6.4" height="108" fill="#8466c8" stroke="#5d3fa0" stroke-width="0.4"/>
+<rect x="814.1" y="672" width="131.8" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="880" y="682.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SLEEPER BAY D · 1,500</text>
+<rect x="120" y="670" width="1216" height="20" fill="#d9b36a" stroke="#1d262e" stroke-width="1"/>
+<text x="728" y="682.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SERVICE TRUNK (pipes, cables, crawl space)</text>
+<rect x="588" y="532" width="80" height="52" fill="#58bdb3" stroke="#1d262e" stroke-width="1"/>
+<text x="628" y="561.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">CRYO PUMPS</text>
+<rect x="672" y="532" width="84" height="52" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="714" y="561.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">FILTER STORE</text>
+<rect x="796" y="532" width="120" height="52" fill="#b9dba8" stroke="#1d262e" stroke-width="1"/>
+<text x="856" y="556.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">MAIN LIFE SUPPORT</text>
+<text x="856" y="566.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">(lower half)</text>
+<rect x="920" y="532" width="44" height="52" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="942" y="556.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SCRUBBER</text>
+<text x="942" y="565.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SPARES</text>
+<rect x="588" y="776" width="56" height="52" fill="#e36d66" stroke="#1d262e" stroke-width="1"/>
+<text x="616" y="800.075" font-size="9.5" fill="#fff" font-weight="600" text-anchor="middle">AUX</text>
+<text x="616" y="810.575" font-size="9.5" fill="#fff" font-weight="600" text-anchor="middle">REACTOR</text>
+<rect x="648" y="776" width="40" height="52" fill="#f3e6b4" stroke="#1d262e" stroke-width="1"/>
+<text x="668" y="800.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">AUX</text>
+<text x="668" y="809.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">CONTROL</text>
+<rect x="692" y="776" width="64" height="52" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="724" y="805.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">PARTS STORE</text>
+<rect x="1044" y="752" width="128" height="48" fill="#d5e8c8" stroke="#1d262e" stroke-width="1"/>
+<line x1="1054.6666666666667" y1="752" x2="1054.6666666666667" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1065.3333333333333" y1="752" x2="1065.3333333333333" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1076" y1="752" x2="1076" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1086.6666666666667" y1="752" x2="1086.6666666666667" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1097.3333333333333" y1="752" x2="1097.3333333333333" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1108" y1="752" x2="1108" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1118.6666666666667" y1="752" x2="1118.6666666666667" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1129.3333333333333" y1="752" x2="1129.3333333333333" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1140" y1="752" x2="1140" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1150.6666666666667" y1="752" x2="1150.6666666666667" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1161.3333333333333" y1="752" x2="1161.3333333333333" y2="800" stroke="#1d262e" stroke-width="0.6"/>
+<text x="1108" y="779.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">CABINS x12</text>
+<rect x="1044" y="560" width="128" height="48" fill="#d5e8c8" stroke="#1d262e" stroke-width="1"/>
+<line x1="1054.6666666666667" y1="560" x2="1054.6666666666667" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1065.3333333333333" y1="560" x2="1065.3333333333333" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1076" y1="560" x2="1076" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1086.6666666666667" y1="560" x2="1086.6666666666667" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1097.3333333333333" y1="560" x2="1097.3333333333333" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1108" y1="560" x2="1108" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1118.6666666666667" y1="560" x2="1118.6666666666667" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1129.3333333333333" y1="560" x2="1129.3333333333333" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1140" y1="560" x2="1140" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1150.6666666666667" y1="560" x2="1150.6666666666667" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="1161.3333333333333" y1="560" x2="1161.3333333333333" y2="608" stroke="#1d262e" stroke-width="0.6"/>
+<text x="1108" y="587.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">CABINS x12</text>
+<rect x="1018" y="756" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="1030" y="770.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<rect x="1018" y="580" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="1030" y="594.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<rect x="1020" y="620" width="60" height="50" fill="#b9dba8" stroke="#1d262e" stroke-width="1"/>
+<text x="1050" y="637.825" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">HABITAT</text>
+<text x="1050" y="648.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LIFE</text>
+<text x="1050" y="658.825" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">SUPPORT</text>
+<rect x="1128" y="620" width="44" height="50" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="1150" y="647.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STORES</text>
+<rect x="1020" y="690" width="52" height="50" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="1046" y="713.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LINEN</text>
+<text x="1046" y="723.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">STORES</text>
+<rect x="1076" y="690" width="48" height="50" fill="#d5e8c8" stroke="#1d262e" stroke-width="1"/>
+<text x="1100" y="718.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">SHOWERS</text>
+<rect x="1128" y="690" width="44" height="50" fill="#f0b27a" stroke="#1d262e" stroke-width="1"/>
+<text x="1150" y="713.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SUIT</text>
+<text x="1150" y="722.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STORE</text>
+<rect x="1216" y="644" width="64" height="26" fill="#7fb0e6" stroke="#1d262e" stroke-width="1"/>
+<text x="1248" y="660.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">AI CORE</text>
+<rect x="1216" y="690" width="64" height="26" fill="#7fb0e6" stroke="#1d262e" stroke-width="1"/>
+<text x="1248" y="706.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">AI CORE</text>
+<rect x="1284" y="644" width="48" height="72" fill="#58bdb3" stroke="#1d262e" stroke-width="1"/>
+<text x="1308" y="678.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">AI</text>
+<text x="1308" y="688.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">COOLING</text>
+<rect x="1212" y="592" width="40" height="40" fill="#58bdb3" stroke="#1d262e" stroke-width="1"/>
+<text x="1232" y="610.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">BATTERY</text>
+<text x="1232" y="619.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">ROOM</text>
+<rect x="1256" y="592" width="44" height="40" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="1278" y="610.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">DATA</text>
+<text x="1278" y="619.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STORE</text>
+<rect x="1212" y="728" width="40" height="40" fill="#c9d6e2" stroke="#1d262e" stroke-width="1"/>
+<text x="1232" y="750.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">SPARES</text>
+<rect x="1256" y="728" width="44" height="40" fill="#f0b27a" stroke="#1d262e" stroke-width="1"/>
+<text x="1278" y="746.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">ESCAPE</text>
+<text x="1278" y="755.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">POD</text>
+<rect x="1304" y="732" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="1316" y="746.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<rect x="1304" y="604" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="1316" y="618.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<polygon points="120,536 136,520 1000,520 1016,548 1192,548 1204,580 1336,580 1448,656 1448,704 1336,780 1204,780 1192,812 1016,812 1000,840 136,840 120,824" fill="none" stroke="#1d262e" stroke-width="3" stroke-linejoin="round"/>
+<text x="112" y="534" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">PORT</text>
+<text x="112" y="834" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">STBD</text>
+<text x="-760" y="926" font-size="14" fill="#10161d" font-weight="700" text-anchor="start"></text>
+<polygon points="120,938 312,938 324,970 456,970 456,1170 324,1170 312,1202 120,1202" fill="#e9edf0" stroke="#1d262e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="120" y="950" width="16" height="240" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="296" y="950" width="16" height="240" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="136" y="1130" width="160" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="136" y="998" width="160" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="312" y="982" width="12" height="176" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="324" y="1106" width="132" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="324" y="1022" width="132" height="12" fill="#f7efd9" stroke="#1d262e" stroke-width="0.4"/>
+<rect x="144" y="1022" width="144" height="96" fill="#7fc47a" stroke="#1d262e" stroke-width="1"/>
+<line x1="156" y1="1026" x2="156" y2="1114" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="172" y1="1026" x2="172" y2="1114" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="188" y1="1026" x2="188" y2="1114" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="204" y1="1026" x2="204" y2="1114" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="220" y1="1026" x2="220" y2="1114" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="236" y1="1026" x2="236" y2="1114" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="252" y1="1026" x2="252" y2="1114" stroke="#3f8f3a" stroke-width="2"/>
+<line x1="268" y1="1026" x2="268" y2="1114" stroke="#3f8f3a" stroke-width="2"/>
+<rect x="147.2" y="1062" width="137.6" height="16" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="216" y="1072.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">ARBORETUM (domed roof)</text>
+<rect x="138" y="1146" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="150" y="1160.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<rect x="138" y="970" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="150" y="984.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<rect x="164" y="950" width="128" height="48" fill="#d5e8c8" stroke="#1d262e" stroke-width="1"/>
+<line x1="196" y1="950" x2="196" y2="998" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="228" y1="950" x2="228" y2="998" stroke="#1d262e" stroke-width="0.6"/>
+<line x1="260" y1="950" x2="260" y2="998" stroke="#1d262e" stroke-width="0.6"/>
+<text x="228" y="977.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">OFFICER CABINS x4</text>
+<rect x="164" y="1142" width="60" height="48" fill="#d5e8c8" stroke="#1d262e" stroke-width="1"/>
+<text x="194" y="1169.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LOUNGE</text>
+<rect x="228" y="1142" width="64" height="48" fill="#d5e8c8" stroke="#1d262e" stroke-width="1"/>
+<text x="260" y="1169.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">STUDY</text>
+<rect x="332" y="1042" width="40" height="56" fill="#f3e6b4" stroke="#1d262e" stroke-width="1"/>
+<text x="352" y="1072.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">BRIEFING</text>
+<rect x="376" y="1058" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="388" y="1068.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">BRIDGE</text>
+<text x="388" y="1077.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<rect x="332" y="982" width="48" height="40" fill="#d5e8c8" stroke="#1d262e" stroke-width="1"/>
+<text x="356" y="1000.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">CAPTAIN'S</text>
+<text x="356" y="1010.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">CABIN</text>
+<rect x="384" y="982" width="36" height="40" fill="#f3e6b4" stroke="#1d262e" stroke-width="1"/>
+<text x="402" y="1000.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">COMMS</text>
+<text x="402" y="1009.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">ROOM</text>
+<rect x="332" y="1118" width="48" height="40" fill="#f3e6b4" stroke="#1d262e" stroke-width="1"/>
+<text x="356" y="1136.075" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">SENSOR</text>
+<text x="356" y="1146.575" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">ROOM</text>
+<rect x="384" y="1118" width="36" height="40" fill="#f3e6b4" stroke="#1d262e" stroke-width="1"/>
+<text x="402" y="1136.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">CHART</text>
+<text x="402" y="1145.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">ROOM</text>
+<rect x="424" y="1122" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="436" y="1136.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<rect x="424" y="994" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="436" y="1008.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<polygon points="120,938 312,938 324,970 456,970 456,1170 324,1170 312,1202 120,1202" fill="none" stroke="#1d262e" stroke-width="3" stroke-linejoin="round"/>
+<text x="-768" y="952" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">PORT</text>
+<text x="-768" y="1196" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">STBD</text>
+<text x="120" y="926" font-size="14" fill="#10161d" font-weight="700" text-anchor="start">HABITAT + COMMAND · DECK 3 (their top deck)</text>
+<text x="560" y="1014" font-size="14" fill="#10161d" font-weight="700" text-anchor="start">BRIDGE (island on top)</text>
+<polygon points="560,1034 568,1026 640,1026 652,1038 652,1102 640,1114 568,1114 560,1106" fill="#e9edf0" stroke="#1d262e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="568" y="1058" width="24" height="24" fill="#f2c230" stroke="#1d262e" stroke-width="1"/>
+<text x="580" y="1068.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">BRIDGE</text>
+<text x="580" y="1077.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">STAIRS</text>
+<rect x="568" y="1030" width="24" height="24" fill="#f3e6b4" stroke="#1d262e" stroke-width="1"/>
+<text x="580" y="1040.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">CHART</text>
+<text x="580" y="1049.3" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">TABLE</text>
+<rect x="568" y="1086" width="24" height="24" fill="#d5e8c8" stroke="#1d262e" stroke-width="1"/>
+<text x="580" y="1100.8" font-size="8" fill="#10161d" font-weight="600" text-anchor="middle">HEAD</text>
+<rect x="596" y="1040" width="52" height="60" fill="#f3e6b4" stroke="#1d262e" stroke-width="1"/>
+<text x="622" y="1062.825" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">BRIDGE ·</text>
+<text x="622" y="1073.325" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">helm + 6</text>
+<text x="622" y="1083.825" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">stations</text>
+<polygon points="560,1034 568,1026 640,1026 652,1038 652,1102 640,1114 568,1114 560,1106" fill="none" stroke="#1d262e" stroke-width="3" stroke-linejoin="round"/>
+<text x="552" y="1040" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">PORT</text>
+<text x="552" y="1108" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">STBD</text>
+<text x="1130" y="108" font-size="14" fill="#10161d" font-weight="700" text-anchor="start">CROSS-SECTION, CRYO CORE</text>
+<clipPath id="oc2"><polygon points="1146,200 1434,200 1450,216 1450,344 1434,360 1146,360 1130,344 1130,216"/></clipPath><g clip-path="url(#oc2)">
+<rect x="1130" y="200" width="320" height="160" fill="#6fb1e4" stroke="#1d262e" stroke-width="0"/>
+<rect x="1142" y="210" width="52" height="20" fill="#7fc47a" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1386" y="210" width="52" height="20" fill="#6fb1e4" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1194" y="210" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1374" y="210" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1142" y="230" width="52" height="20" fill="#c9d6e2" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1386" y="230" width="52" height="20" fill="#c9d6e2" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1194" y="230" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1374" y="230" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1142" y="250" width="52" height="20" fill="#58bdb3" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1386" y="250" width="52" height="20" fill="#c9d6e2" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1194" y="250" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1374" y="250" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1142" y="270" width="52" height="20" fill="#58bdb3" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1386" y="270" width="52" height="20" fill="#58bdb3" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1194" y="270" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1374" y="270" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1142" y="290" width="52" height="20" fill="#b9dba8" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1386" y="290" width="52" height="20" fill="#e36d66" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1194" y="290" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1374" y="290" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1142" y="310" width="52" height="20" fill="#c9d6e2" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1386" y="310" width="52" height="20" fill="#6fb1e4" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1194" y="310" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1374" y="310" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1142" y="330" width="52" height="20" fill="#6fb1e4" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1386" y="330" width="52" height="20" fill="#6fb1e4" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1194" y="330" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1374" y="330" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1206" y="210" width="168" height="60" fill="#6fb1e4" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1230" y="210" width="120" height="60" fill="#b39be6" stroke="#1d262e" stroke-width="1.2"/>
+<rect x="1240" y="214" width="7.200000000000003" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1258.4" y="214" width="7.199999999999999" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1276.8" y="214" width="7.2" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1295.2" y="214" width="7.199999999999999" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1313.6" y="214" width="7.199999999999999" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1332" y="214" width="7.200000000000003" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<line x1="1230" y1="230" x2="1350" y2="230" stroke="#fff" stroke-dasharray="3 3"/>
+<line x1="1230" y1="250" x2="1350" y2="250" stroke="#fff" stroke-dasharray="3 3"/>
+<rect x="1206" y="290" width="168" height="60" fill="#6fb1e4" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1230" y="290" width="120" height="60" fill="#b39be6" stroke="#1d262e" stroke-width="1.2"/>
+<rect x="1240" y="294" width="7.200000000000003" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1258.4" y="294" width="7.199999999999999" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1276.8" y="294" width="7.2" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1295.2" y="294" width="7.199999999999999" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1313.6" y="294" width="7.199999999999999" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<rect x="1332" y="294" width="7.200000000000003" height="52" fill="#8466c8" stroke="#1d262e" stroke-width="0.3"/>
+<line x1="1230" y1="310" x2="1350" y2="310" stroke="#fff" stroke-dasharray="3 3"/>
+<line x1="1230" y1="330" x2="1350" y2="330" stroke="#fff" stroke-dasharray="3 3"/>
+<rect x="1206" y="270" width="62" height="20" fill="#f4c6cf" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1312" y="270" width="62" height="20" fill="#58bdb3" stroke="#1d262e" stroke-width="0.8"/>
+<rect x="1268" y="270" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1300" y="270" width="12" height="20" fill="#f7efd9" stroke="#1d262e" stroke-width="0.5"/>
+<rect x="1280" y="270" width="20" height="20" fill="#1f9d55" stroke="#1d262e" stroke-width="0.8"/>
+</g>
+<polygon points="1146,200 1434,200 1450,216 1450,344 1434,360 1146,360 1130,344 1130,216" fill="none" stroke="#1d262e" stroke-width="3"/>
+<text x="1118" y="224" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">1</text>
+<text x="1118" y="244" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">2</text>
+<text x="1118" y="264" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">3</text>
+<text x="1118" y="284" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">4</text>
+<text x="1118" y="304" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">5</text>
+<text x="1118" y="324" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">6</text>
+<text x="1118" y="344" font-size="10" fill="#3a4651" font-weight="700" text-anchor="end">7</text>
+<rect x="1260.8" y="233" width="58.4" height="14" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="1290" y="243.5" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">UPPER BAY</text>
+<rect x="1260.8" y="313" width="58.4" height="14" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="1290" y="323.5" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">LOWER BAY</text>
+<rect x="1274.8" y="273" width="30.4" height="14" rx="3" fill="#fff" fill-opacity="0.85"/>
+<text x="1290" y="283.5" font-size="9.5" fill="#10161d" font-weight="600" text-anchor="middle">TRAM</text>
+<text x="1290" y="376" font-size="11" fill="#3a4651" font-weight="400" text-anchor="middle">80 m wide, 40 m tall. Dashed lines are gallery levels.</text>
+<rect x="40" y="1285" width="20" height="13" fill="#b39be6" stroke="#1d262e"/>
+<text x="66" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">sleepers</text>
+<rect x="128.4" y="1285" width="20" height="13" fill="#6fb1e4" stroke="#1d262e"/>
+<text x="154.4" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">tank (solid)</text>
+<rect x="242" y="1285" width="20" height="13" fill="#a9b1ba" stroke="#1d262e"/>
+<text x="268" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">open hold</text>
+<rect x="336.7" y="1285" width="20" height="13" fill="#dccaa6" stroke="#1d262e"/>
+<text x="362.7" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">hangar</text>
+<rect x="412.5" y="1285" width="20" height="13" fill="#f7efd9" stroke="#1d262e"/>
+<text x="438.5" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">passage</text>
+<rect x="494.6" y="1285" width="20" height="13" fill="#f2c230" stroke="#1d262e"/>
+<text x="520.6" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">stairs + lift</text>
+<rect x="614.5" y="1285" width="20" height="13" fill="#58bdb3" stroke="#1d262e"/>
+<text x="640.5" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">machinery</text>
+<rect x="709.2" y="1285" width="20" height="13" fill="#7fc47a" stroke="#1d262e"/>
+<text x="735.2" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">growing</text>
+<rect x="791.3000000000001" y="1285" width="20" height="13" fill="#b9dba8" stroke="#1d262e"/>
+<text x="817.3000000000001" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">life support</text>
+<rect x="904.9000000000001" y="1285" width="20" height="13" fill="#d5e8c8" stroke="#1d262e"/>
+<text x="930.9000000000001" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">crew</text>
+<rect x="968.1000000000001" y="1285" width="20" height="13" fill="#f3e6b4" stroke="#1d262e"/>
+<text x="994.1000000000001" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">command</text>
+<rect x="1050.2" y="1285" width="20" height="13" fill="#c9d6e2" stroke="#1d262e"/>
+<text x="1076.2" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">work + stores</text>
+<rect x="1170.1000000000001" y="1285" width="20" height="13" fill="#f0b27a" stroke="#1d262e"/>
+<text x="1196.1000000000001" y="1296" font-size="11.5" fill="#10161d" font-weight="400" text-anchor="start">airlock</text>
+<text x="760" y="990" font-size="13" fill="#3a4651" font-weight="400" text-anchor="start">Each sleeper bay is one room three decks tall: pod racks in rows, with a walkway</text>
+<text x="760" y="1009" font-size="13" fill="#3a4651" font-weight="400" text-anchor="start">gallery at each deck level. You enter from the cross passages at either end.</text>
+<text x="760" y="1028" font-size="13" fill="#3a4651" font-weight="400" text-anchor="start"></text>
+<text x="760" y="1047" font-size="13" fill="#3a4651" font-weight="400" text-anchor="start">Under the tram, deck 5 carries a service trunk the length of the forward hull.</text>
+<text x="760" y="1066" font-size="13" fill="#3a4651" font-weight="400" text-anchor="start">This is where the crawlways go, with hatches up to the main deck at each core.</text>
+<text x="760" y="1085" font-size="13" fill="#3a4651" font-weight="400" text-anchor="start"></text>
+<text x="760" y="1104" font-size="13" fill="#3a4651" font-weight="400" text-anchor="start">44 cabins: 20 on deck 4, 24 on deck 5, plus 4 officer cabins and the captain's.</text></svg>

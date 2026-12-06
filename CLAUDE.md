@@ -20,6 +20,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Build approach:** vertical slices, **greybox-first** — prove a loop is fun with primitives + grid materials before committing any art. **Slice 1** = the core loop with two interconnected systems: **Reactor (power) → Life Support (O₂) → one Cryo Bay (souls)**, all plain C# + Soap, debug gauges, zero art. Full design specs live in `docs/superpowers/specs/`.
 
+## Where things stand
+
+**Read [docs/ship-design/HANDOFF.md](docs/ship-design/HANDOFF.md) first.** The ship's layout is being redesigned. The playable level (`SalvageRun`) is still on the old layout; the new layout exists as a walk-around scene (`ShipConcept`) awaiting review, and gameplay has not been ported to it. The handoff note has the agreed design, the deck plans and the open items. The game's vision is in [docs/GDD.md](docs/GDD.md).
+
+The editor is driven with the **Unity CLI** (`unity --no-banner command ...` from the repo root); the MCP section below is older guidance.
+
 ## Working through Unity MCP
 
 This project is intended to be driven through **MCP for Unity** (tools prefixed `mcp__UnityMCP__*`, plus the `unity-mcp-skill`). Prefer driving the editor through MCP over editing serialized assets by hand:
